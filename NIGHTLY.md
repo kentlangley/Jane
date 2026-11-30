@@ -44,6 +44,7 @@ in the boss, and let the result shape the next quest. Skip it in a review quest.
 
 Quests run **8-12 minutes**: 24-28 graded questions (max 30) over 5-7 stages (max 8), plus up to 12 review-gate items
 the app adds. The review gates still run. Also fold **at least 8 review items** from the oldest overdue mastered topics
+in `reviewDue` (the age-banded review pile; below-age topics are set aside and counted in `reviewHealth.setAside`)
 into every regular quest, woven into the stages, each marked `"review": true` with `"skill": "<topic id>"` so the
 answer moves that topic's review box.
 

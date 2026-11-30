@@ -48,6 +48,12 @@ fewer items or an in-band inferred spot-check, and post-quest practice queues fe
 with below-floor topics. Authored pack items are not filtered, including short unlock probes below the floor (those
 quest topics may still appear in post-quest practice). If age is not configured, there is no floor.
 
+**Review pile (v0.9.6).** The floor also decides what counts as due. A topic below the floor is set aside: it is not
+due, not served as a review, and not counted in the parent report or the export's `reviewHealth` and `reviewDue`. The
+one exception is a topic missed directly in the last 14 days, so a real slip still comes back. Inferred topics never
+get the exception. Set-aside topics stay mastered (they show as mastered on the map), and nothing stored changes. The
+export's `reviewHealth.setAside` says how many were left out. Don't author review items for set-aside topics.
+
 **Warm-up and daily budget.** The first time the learner continues a started quest each day, a 🔥 **warm-up** of 1-2
 due reviews comes first (after any question already on screen, never in the middle of one). Warm-up and gates
 together serve **at most 12 review items per quest per day** (v0.9; was 4); a gate reached after that opens for free.
@@ -181,7 +187,8 @@ below) before you pick themes and topics. Then:
    baby wording. "Easier" means smaller steps, not younger content.
 4. **Keep the review gates, and fold extra review into the quest.** The app's review gates (see "Review gates") still
    pull due reviews and spot-checks from the Leitner queue at runtime. Also fold **at least 8 review items** from the
-   oldest overdue mastered topics (`reviewHealth`, `reviewDue`, most overdue first, one item per topic) into every
+   oldest overdue mastered topics (`reviewHealth`, `reviewDue`, most overdue first, one item per topic; `reviewDue` is
+   already the age-banded review pile) into every
    regular quest, woven into the stages (not the boss). Mark each one `"review": true` **with `"skill": "<that topic's
    id>"`**: a first-try right moves that topic up a Leitner box, a miss brings it due tomorrow (no mastery, medal or
    points change). A review item without `"skill"` only counts for its stage topic and doesn't drain the backlog, so the

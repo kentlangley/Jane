@@ -4,7 +4,7 @@ const DAY=864e5;
 export const ptDate=(ms)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
 const CAP=120; // seconds counted per answer (longer = idle)
 export function parentData({S,g,now,today,logs,packs,tomorrowPack,boosts,actual}){
-  const sm=E.summary(S,g,now);const st=id=>E.stateOf(S,g,id,now);
+  const sm=E.summary(S,g,now);const st=id=>E.shownState(S,g,id,now);
   const days=Object.keys(logs).sort();const all=days.flatMap(d=>(logs[d]||[]).map(l=>({...l,day:d})));
   const answers=all.filter(l=>!l.event&&l.regraded!=='neutral');
   const secs=l=>Math.min(CAP,Math.max(0,l.elapsedSec||0));
@@ -42,8 +42,10 @@ export function parentData({S,g,now,today,logs,packs,tomorrowPack,boosts,actual}
       boost:pp.boost||null,queued:LQ.queued.includes(p.date)||undefined,questMedal:(S.questMedals||[]).find(m=>m.date===p.date)||null};});
   const tonight=tomorrowPack?{date:tomorrowPack.date,title:tomorrowPack.quest?.title||tomorrowPack.title,hook:tomorrowPack.quest?.hook||'',stages:tomorrowPack.topics.map(t=>({name:t.stage?.name||g.byId[t.topicId]?.name,deep:!!t.deepDive,review:!!t.review,boss:t.format==='boss'}))}:null;
   // upcoming reviews
-  const reviews=recs.filter(([,r])=>r.how!=='inferred').map(([id,r])=>({n:g.byId[id].name,subject:g.byId[id].subject,due:r.due,box:r.box||0,overdue:r.due<=now})).sort((a,b)=>a.due-b.due).slice(0,40);
-  const inferredDue=recs.filter(([,r])=>r.how==='inferred'&&r.due<=now+7*DAY).length;
+  // v0.9.6: only the review pile (in the age band, or missed directly in the last 14 days); below-floor topics are set aside
+  const pile=([id])=>E.inReviewPile(S,g.byId[id],now);
+  const reviews=recs.filter(([,r])=>r.how!=='inferred').filter(pile).map(([id,r])=>({n:g.byId[id].name,subject:g.byId[id].subject,due:r.due,box:r.box||0,overdue:r.due<=now})).sort((a,b)=>a.due-b.due).slice(0,40);
+  const inferredDue=recs.filter(([,r])=>r.how==='inferred'&&r.due<=now+7*DAY).filter(pile).length;const reviewCounts=E.reviewCounts(S,g,now);
   // log + medals
   const log=answers.map(l=>({ts:l.ts,day:l.day,subject:l.subject,topic:l.topic,mode:l.mode,qtype:l.qtype||'',q:l.question,exp:l.expected,given:l.given,ok:!!l.correct,try:l.try,secs:l.elapsedSec,lm:!!l.learningMoment,regraded:l.regraded||null,creative:!!l.creative,stage:l.stage}));
   const medals=E.trophies(S,g).medals;
@@ -52,7 +54,7 @@ export function parentData({S,g,now,today,logs,packs,tomorrowPack,boosts,actual}
   const coverage={seen:cv.seen,total:cv.total,subjects:cv.subjects.map(s=>({name:s.name,total:s.total,seen:s.seen,domains:s.domains.map(d=>({name:d.name,seen:d.seen,answered:d.answered,mastered:d.mastered,topics:d.topics}))}))};
   // working level per subject (src/level.js): read-only, from direct mastery + the 14-day logs vs the stored grade/age
   const level=workingLevel(S,g,all,{actual:actual||{grade:E.learner().grade},now});
-  return{coverage,level,name:E.learner().name,grade:E.learner().grade,today,generated:now,head,perDay,growth,subjects:Object.values(subjects),struggles,wins,terms:Object.values(terms).sort((a,b)=>b.count-a.count),quests,tonight,reviews,inferredDue,log,medals,placement:S.placement};}
+  return{coverage,level,name:E.learner().name,grade:E.learner().grade,today,generated:now,head,perDay,growth,subjects:Object.values(subjects),struggles,wins,terms:Object.values(terms).sort((a,b)=>b.count-a.count),quests,tonight,reviews,inferredDue,reviewCounts,log,medals,placement:S.placement};}
 // one line of stats per kid for the parent switcher (learner profiles, Slice 3). S may be null (never played).
 export function kidStats(S,g,now){if(!S)return{points:0,medals:0,mastered:0,days:0,lastPlayed:null};const sm=E.summary(S,g,now);
   return{points:S.points||0,medals:E.trophies(S,g).medals.filter(m=>m.tier!=='quest').length,mastered:sm.done,days:E.dayStreak(S,now).n,lastPlayed:S.days?.last||null,placementDone:!!S.placementQuest};}

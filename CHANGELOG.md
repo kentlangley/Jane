@@ -5,6 +5,11 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-11-30
+
+### Fixed
+- **Below-age topics no longer fill the review pile** ([#137](https://github.com/kentlangley/Jane/issues/137)). When the learner's age is known, a topic below the age floor, `max(9, floor(age) - 3)`, is set aside: it is not due, not served as a review, and not counted. The one exception is a topic missed directly in the last 14 days (a quest review item or a review of a still-mastered skill sets `miss` on its record), so a real slip still comes back. Inferred topics never get the exception. The pile drives free-play review, gates, post-quest practice, Prove-It offers and checks, the map and progress codes (set-aside topics show as mastered, so progress totals do not move), the parent report's due counts and Upcoming reviews (with a "set aside" note), and the nightly export's `reviewHealth` (`due`, `overdue`, plus `setAside`, `setAsideInferred`, `ageFloor`) and `reviewDue`. Authored pack items are still served as written. If age is not configured, there is no floor. Nothing stored is rewritten: mastery, medals, points, review boxes, and due dates are unchanged. `data/marble/` is unchanged.
+
 ## [0.9.5] - 2026-11-27
 
 ### Fixed
