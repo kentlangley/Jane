@@ -11,6 +11,11 @@ export const learner=()=>({name:NAME,age:TARGET_AGE,grade:GRADE});
 // Runtime review floor (gates, spot-checks, map grind, post-quest practice): max(9, floor(age)-3) when age is known. No floor if age is unset, so default installs stay unchanged. Authored pack items are not filtered.
 export function reviewAgeFloor(){return AGE_KNOWN?Math.max(9,Math.floor(TARGET_AGE)-3):null;}
 export function inReviewBand(t){const f=reviewAgeFloor();return f==null||!t||(t.ageRangeStart??0)>=f;}
+// v0.9.6 review pile: a topic below the floor is set aside (not due, not served as a review, not counted) unless it was
+// missed directly in the last RECENT_MISS_DAYS days. Nothing stored changes: mastery, medals, points, boxes and due dates stay.
+export const RECENT_MISS_DAYS=14;
+export const recentMiss=(r,now)=>!!r&&r.how!=='inferred'&&r.miss>0&&now-r.miss<=RECENT_MISS_DAYS*864e5;
+export function inReviewPile(S,t,now){return inReviewBand(t)||recentMiss(S.ts[t?.id],now);}
 export const withName=(s,name=NAME)=>String(s).replace(/\{\{name\}\}|\{name\}/g,()=>name);
 const PIZZA_ID='mt_e7filQgayF';
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -198,10 +203,10 @@ export const PROVE_BONUS=20,PROVE_DAY_MAX=2;
 // provable = has a harder question: a check item's "why" tier, or a generator one level up (a self-check or a plain kid MCQ is not harder)
 const provable=(g,id)=>{const t=g.byId[id];return !!(t&&(t.ck?.y||kindFor(t)));};
 const provesToday=(S,now)=>(S.wallet?.ledger||[]).filter(r=>r.item==='prove-it'&&ptDay(r.at)===ptDay(now)).length;
-function proveError(S,g,id,now){if(!g.byId[id])return 'Pick a review to prove! 🧠';if(stateOf(S,g,id,now)!=='review')return 'Prove-it only works on a review that is due right now. 🧠';
+function proveError(S,g,id,now){if(!g.byId[id])return 'Pick a review to prove! 🧠';if(!isDueReview(S,g,id,now))return 'Prove-it only works on a review that is due right now. 🧠';
   if(!provable(g,id))return 'That one has no harder question yet. Try another review!';if(S.mini)return 'Finish your Map practice first! 🗺️';
   if(S.current?.proveIt)return 'Answer your Prove-It question first! 🎟️';if(provesToday(S,now)>=PROVE_DAY_MAX)return `That's ${PROVE_DAY_MAX} Prove-It tickets today. Come back tomorrow! 🌙`;return null;}
-export function proveOffers(S,g,now=Date.now()){const due=g.topics.filter(t=>stateOf(S,g,t.id,now)==='review'&&provable(g,t.id)).sort((a,b)=>S.ts[a.id].due-S.ts[b.id].due);
+export function proveOffers(S,g,now=Date.now()){const due=dueReviews(S,g,now).filter(t=>provable(g,t.id));
   return{left:Math.max(0,PROVE_DAY_MAX-provesToday(S,now)),bonus:PROVE_BONUS,due:due.slice(0,8).map(t=>({topicId:t.id,name:t.sn||t.name,subject:t.subject,ic:t.ic,overdueDays:Math.max(0,Math.floor((now-S.ts[t.id].due)/DAY))}))};}
 function proveItem(S,g,id,now,pid){const t=g.byId[id],r=S.ts[id],c=t.ck;let it;
   if(c?.y)it={kind:'quiz',type:'mc',ptype:'check',check:true,q:`${c.q} "${c.a}". WHY is that right?`,base:'why:'+c.q,choices:shuf([c.y.a,...c.y.w]),answer:c.y.a,hint:'Which reason really explains it?',explain:`The reason: ${c.y.a}.`};
@@ -327,8 +332,17 @@ export function rescore(S0,g,logs,now=Date.now(),{keepLegendary=true}={}){const 
 // ---------- topic states ----------
 export function stateOf(S,g,id,now){const r=S.ts[id];if(r?.st==='mastered')return r.due<=now?'review':'mastered';if(r?.st==='learning')return 'learning';
   return g.pre[id].every(e=>!e.h||S.ts[e.id]?.st==='mastered')?'ready':'locked';}
+// due review = 'review' state and in the review pile. shownState shows a set-aside topic as mastered (map, progress, parent).
+export function isDueReview(S,g,id,now){return stateOf(S,g,id,now)==='review'&&inReviewPile(S,g.byId[id],now);}
+export function shownState(S,g,id,now){const s=stateOf(S,g,id,now);return s==='review'&&!inReviewPile(S,g.byId[id],now)?'mastered':s;}
+export function dueReviews(S,g,now){return g.topics.filter(t=>isDueReview(S,g,t.id,now)).sort((a,b)=>S.ts[a.id].due-S.ts[b.id].due);}
+// due/overdue counts for the parent report and the nightly export (overdue = due for more than a day); setAside = below-floor topics left out
+export function reviewCounts(S,g,now){const all=g.topics.filter(t=>stateOf(S,g,t.id,now)==='review'),due=all.filter(t=>inReviewPile(S,t,now)),aside=all.filter(t=>!inReviewPile(S,t,now));
+  const oldest=due.length?Math.min(...due.map(t=>S.ts[t.id].due)):now;
+  return{due:due.length,overdue:due.filter(t=>S.ts[t.id].due<=now-DAY).length,oldestOverdueDays:Math.max(0,Math.floor((now-oldest)/DAY)),
+    dueDirect:due.filter(t=>S.ts[t.id].how!=='inferred').length,setAside:aside.length,setAsideInferred:aside.filter(t=>S.ts[t.id].how==='inferred').length,floor:reviewAgeFloor()};}
 export function summary(S,g,now){const by={},tot={mastered:0,review:0,ready:0,learning:0,locked:0};let codes='';
-  for(const t of g.topics){const s=stateOf(S,g,t.id,now);tot[s]++;codes+={mastered:'m',review:'v',ready:'r',learning:'l',locked:'x'}[s];
+  for(const t of g.topics){const s=shownState(S,g,t.id,now);tot[s]++;codes+={mastered:'m',review:'v',ready:'r',learning:'l',locked:'x'}[s];
     const b=by[t.subject]??={total:0,mastered:0,review:0,ready:0,learning:0,locked:0};b.total++;b[s]++;}
   const done=tot.mastered+tot.review;return{codes,total:g.topics.length,done,pct:Math.round(1000*done/g.topics.length)/10,tot,by};}
 // ---------- inference ----------
@@ -517,7 +531,7 @@ export function next(S,g,pack,now){
   const rq=(S.requeue||[]).findIndex(x=>x.notBefore<=now&&g.byId[x.item?.topicId]);
   if(rq>=0&&!questActive(S,pack)&&!S.mini){const x=S.requeue.splice(rq,1)[0],so=solve(x.item.q);S.itemsServed++;S.recent=[...S.recent.slice(-9),x.item.topicId];
     S.current={...x.item,id:now+'-rq',mode:'learn',tries:0,stage:'main',issued:now,guided:true,steps:x.item.steps?.length?x.item.steps:(so?so.start:[x.item.hint].filter(Boolean)),format:'guided',boss:null,timed:null,bonus:null,requeued:x.n,packKey:undefined,intro:undefined};return S.current;}
-  const dueAll=g.topics.filter(t=>stateOf(S,g,t.id,now)==='review').sort((a,b)=>S.ts[a.id].due-S.ts[b.id].due);const due=dueAll.filter(inReviewBand);
+  const due=dueReviews(S,g,now);
   let id,mode;
   const qa=questActive(S,pack);
   // review gates: before some later quest stages, 1-2 due reviews open the way (LESSONS.md "Review gates")
@@ -554,6 +568,7 @@ export function next(S,g,pack,now){
 // first item boundary of each day when the learner resumes a started quest.
 // v0.9: longer quests (about 8-12 minutes) drain the review backlog faster: up to GATE_ITEMS per stage gate and
 // GATE_DAY_MAX a day (was 2 and 4). A gate still always opens.
+// v0.9.6: the due list is the review pile (dueReviews): below-floor topics count only after a recent direct miss.
 // v0.9.3: runtime picks stay at or above reviewAgeFloor() when age is known. If nothing in band is due, the gate
 // serves fewer items or an in-band inferred spot-check. It never fills with below-floor topics. Pack items are unchanged.
 export const GATE_MAX=3,GATE_ITEMS=4,GATE_DAY_MAX=12,WARM_ITEMS=2;
@@ -565,14 +580,14 @@ export const unverified=(S,id)=>{const r=S.ts[id];return !!r&&r.st==='mastered'&
 export function spotPick(S,g,used=new Set()){return g.topics.filter(t=>unverified(S,t.id)&&!used.has(t.id)&&inReviewBand(t))
   .sort((a,b)=>(g.post[b.id]?.length||0)-(g.post[a.id]?.length||0)||(S.ts[a.id].conf??1)-(S.ts[b.id].conf??1)||a.id.localeCompare(b.id))[0]?.id||null;}
 function gatePick(S,g,pack,due,now,used){const inf=id=>S.ts[id].how==='inferred'?1:0,recent=new Set(S.recent.slice(-3)),sub=S.recent.slice(-1).map(x=>g.byId[x]?.subject)[0];
-  const c=due.filter(t=>!used.has(t.id)&&inReviewBand(t)).sort((a,b)=>inf(a.id)-inf(b.id)||(recent.has(a.id)-recent.has(b.id))||((g.byId[a.id]?.subject===sub)-(g.byId[b.id]?.subject===sub))||S.ts[a.id].due-S.ts[b.id].due);if(c.length)return c[0].id;
+  const c=due.filter(t=>!used.has(t.id)&&inReviewPile(S,t,now)).sort((a,b)=>inf(a.id)-inf(b.id)||(recent.has(a.id)-recent.has(b.id))||((g.byId[a.id]?.subject===sub)-(g.byId[b.id]?.subject===sub))||S.ts[a.id].due-S.ts[b.id].due);if(c.length)return c[0].id;
   // soon-due fallback: a directly mastered topic in box 0-1 due within 2 days, still in band
-  const soon=g.topics.filter(t=>{const r=S.ts[t.id];return r?.st==='mastered'&&r.how!=='inferred'&&(r.box||0)<=1&&r.due<=now+2*DAY&&!used.has(t.id)&&inReviewBand(t);}).sort((a,b)=>S.ts[a.id].due-S.ts[b.id].due);
+  const soon=g.topics.filter(t=>{const r=S.ts[t.id];return r?.st==='mastered'&&r.how!=='inferred'&&(r.box||0)<=1&&r.due<=now+2*DAY&&!used.has(t.id)&&inReviewPile(S,t,now);}).sort((a,b)=>S.ts[a.id].due-S.ts[b.id].due);
   return soon[0]?.id||null;}
 function gateItem(S,g,pack,due,now){if(!pack?.quest||pack.placement||!S.quests?.[pack.date]?.started)return null;const k=pack.topics.findIndex(t=>g.byId[t.topicId]&&packQ(S,pack,t.topicId));if(k<0)return null;
   const G=gateRec(S,pack),day=gateDay(S,pack,now),left=GATE_DAY_MAX-day.n;
   const used=new Set(Object.values(G).flatMap(x=>x.items||[]));
-  const nSpot=g.topics.filter(t=>unverified(S,t.id)&&!used.has(t.id)&&inReviewBand(t)).length,avail=due.filter(t=>!used.has(t.id)&&inReviewBand(t)).length;
+  const nSpot=g.topics.filter(t=>unverified(S,t.id)&&!used.has(t.id)&&inReviewBand(t)).length,avail=due.filter(t=>!used.has(t.id)&&inReviewPile(S,t,now)).length;
   let key,gk;const wk='w:'+day.day;
   if(G[wk]&&!G[wk].open){key=wk;gk=G[wk];}
   else if(!day.warm&&left>0&&resumed(S,pack)&&(avail||nSpot)){day.warm=true;key=wk;gk=G[wk]={before:'warm',warm:true,day:day.day,items:[],right:0,n:0,open:false,of:Math.min(left,avail>1||(avail&&nSpot)?WARM_ITEMS:1)};}
@@ -580,7 +595,7 @@ function gateItem(S,g,pack,due,now){if(!pack?.quest||pack.placement||!S.quests?.
     key=k;gk=G[k]??={before:k,items:[],right:0,n:0,open:false};if(gk.open)return null;
     if(gk.of==null)gk.of=Math.min(Math.max(0,left),avail>2||(avail>0&&nSpot)?Math.min(GATE_ITEMS,avail+nSpot):avail>0?1:nSpot?Math.min(GATE_ITEMS,nSpot):(gatePick(S,g,pack,[],now,used)?1:0));}
   if(gk.n>=gk.of||GATE_DAY_MAX-day.n<=0){gk.open=true;gk.of=gk.n;return null;}
-  const served=Object.values(G).reduce((a,x)=>a+(x.items?.length||0),0),dueLeft=due.some(t=>!used.has(t.id)&&inReviewBand(t));
+  const served=Object.values(G).reduce((a,x)=>a+(x.items?.length||0),0),dueLeft=due.some(t=>!used.has(t.id)&&inReviewPile(S,t,now));
   let id=nSpot&&(!dueLeft||served%3===2)?spotPick(S,g,used):null;if(!id)id=gatePick(S,g,pack,due,now,used);if(!id){gk.open=true;gk.of=gk.n;return null;}
   const it=buildItem(S,g,id,'review',null,now);gk.items.push(id);
   return{...it,format:'gate',timed:null,boss:null,bonus:null,spot:unverified(S,id)||undefined,gate:{k:key,n:gk.n+1,of:gk.of,date:pack.date,warm:gk.warm||undefined}};}
@@ -594,7 +609,7 @@ function spotDone(S,g,it,x,now){const rec=S.ts[it.topicId],t=g.byId[it.topicId];
 // Only the review schedule moves: no mastery, medal or points change (the stage topic is graded as before).
 function reviewOfDone(S,g,it,right,r,ev,now){const rr=S.ts[it.reviewOf];if(!rr||rr.st!=='mastered'||it.guided)return;
   if(right){if(!it.tries&&rr.due<=now+DAY){rr.box=Math.min(4,(rr.box||0)+1);rr.due=now+BOXES[rr.box]*DAY;if(!/Memory check passed/.test(r.jane||''))r.jane+=' Memory check passed! 🧠';}}
-  else{rr.due=Math.min(rr.due,now+DAY);ev.push({event:'reviewMiss',topicId:it.reviewOf,topic:g.byId[it.reviewOf]?.name||it.reviewOf});}}
+  else{rr.due=Math.min(rr.due,now+DAY);rr.miss=now;ev.push({event:'reviewMiss',topicId:it.reviewOf,topic:g.byId[it.reviewOf]?.name||it.reviewOf});}}
 function gateDone(S,it,r){const q=S.quests?.[it.gate.date];const gk=q?.gates?.[it.gate.k];if(!gk)return;gk.n++;if(q.gateDay)q.gateDay.n++;if(r.correct&&!it.tries)gk.right++;if(gk.n>=gk.of)gk.open=true;r.gate={k:it.gate.k,n:gk.n,of:gk.of,open:gk.open};
   if(gk.open)r.jane=(r.jane?r.jane+' ':'')+(gk.warm?'🔥 Warm-up done! Back to your quest!':'🗝️ Gate open! On to the next stop!');}
 // ---------- grading ----------
@@ -693,7 +708,7 @@ function submit0(S,g,answer,now){const it=S.current;if(!it)return{error:'no item
   const sp=sup(S,it.topicId);if(it.kind==='math'){(sp.avoid??=[]).push({q:it.q,until:now+DAY});sp.avoid=sp.avoid.filter(x=>x.until>now).slice(-8);} // no same-question loops
   if(it.guided){guidedDone(S,it);r.guided=true;}
   if(it.reviewOf&&!it.guided)reviewOfDone(S,g,it,false,r,ev,now);
-  else if(it.packReview&&rec.st==='mastered'){rec.due=Math.min(rec.due,now+DAY);ev.push({event:'reviewMiss',topicId:it.topicId,topic:t.name});}
+  else if(it.packReview&&rec.st==='mastered'){rec.due=Math.min(rec.due,now+DAY);rec.miss=now;ev.push({event:'reviewMiss',topicId:it.topicId,topic:t.name});}
   else if(it.mode==='review'&&it.practice){}
   else if(it.mode==='review'){rec.st='learning';rec.how='direct';rec.box=0;r.jane+=` We'll practise "${t.sn||t.name}" again soon.`;ev.push({event:'demoted',topicId:it.topicId,topic:t.name});}
   else if(it.mode==='diagnostic'){rec.st='learning';rec.how='direct';failUp(S,g,it.topicId);placementResult(S,g,it.topicId,false);}
@@ -793,7 +808,7 @@ export function completeQuest(S,g,pack,now){if(!pack?.quest)return null;S.quests
 // After a quest win: short light practice (quest topics + due reviews), not a new quest.
 export function startReinforce(S,g,topicIds,now){const ids=(topicIds||[]).filter(id=>g.byId[id]);
   // Due-review fillers use the same age floor as gates and the map trail. Quest topics stay even if one is below the floor.
-  const due=g.topics.filter(t=>stateOf(S,g,t.id,now)==='review'&&inReviewBand(t)).sort((a,b)=>S.ts[a.id].due-S.ts[b.id].due).map(t=>t.id);
+  const due=dueReviews(S,g,now).map(t=>t.id);
   const open=id=>{const s=stateOf(S,g,id,now);return s==='review'||s==='learning'||s==='ready';};
   const fromQ=ids.filter(open);
   const queue=[...fromQ.filter(id=>stateOf(S,g,id,now)==='review'),...due.filter(id=>!fromQ.includes(id)).slice(0,2),

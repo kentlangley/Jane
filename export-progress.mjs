@@ -16,9 +16,9 @@ const full=(t,extra={})=>({...t,state:E.stateOf(S,g,t.id,now),record:S.ts[t.id]|
   unlocks:g.post[t.id].map(e=>({id:e.id,name:g.byId[e.id].name,strength:e.h?'hard':'soft'})),...extra});
 const sm=E.summary(S,g,now);delete sm.codes;
 // review health: due/overdue Leitner reviews and how much review the gates actually served (last --days days)
-const DAY=864e5,dueRecs=reviewDueIds(),oldest=dueRecs.length?Math.min(...dueRecs.map(id=>S.ts[id].due)):now;
-function reviewDueIds(){return g.topics.filter(t=>E.stateOf(S,g,t.id,now)==='review').map(t=>t.id);}
-const reviewHealth={due:dueRecs.length,overdue:dueRecs.filter(id=>S.ts[id].due<=now-DAY).length,oldestOverdueDays:Math.max(0,Math.floor((now-oldest)/DAY)),
+// v0.9.6: due/overdue count the review pile only (E.reviewCounts); setAside = below-age-floor topics left out (see LESSONS.md)
+const DAY=864e5,RC=E.reviewCounts(S,g,now);
+const reviewHealth={due:RC.due,overdue:RC.overdue,oldestOverdueDays:RC.oldestOverdueDays,dueDirect:RC.dueDirect,setAside:RC.setAside,setAsideInferred:RC.setAsideInferred,ageFloor:RC.floor,
   gateItems7d:logs.filter(l=>!l.event&&l.format==='gate'&&l.try===1).length,spotChecks7d:logs.filter(l=>l.event==='verified'||l.event==='spotMiss').length,
   unverifiedInferred:Object.keys(S.ts).filter(id=>g.byId[id]&&E.unverified(S,id)).length};
 // v0.5: tell "not reached yet" (no play) from "broken" (play, reviews due, none served)
@@ -29,7 +29,7 @@ const reviewHealth={due:dueRecs.length,overdue:dueRecs.filter(id=>S.ts[id].due<=
   reviewHealth.note=!ans.length?`not played since ${lastTs?ptDate(lastTs):'ever'}: gates not reached yet`:!reviewHealth.reviewsServed7d&&reviewHealth.due?'played but no reviews served: check the gates':'ok';}
 const near=t=>Math.abs(t.ageRangeStart-L.age);
 const frontier=g.topics.filter(t=>['ready','learning'].includes(E.stateOf(S,g,t.id,now))).sort((a,b)=>near(a)-near(b)).map(t=>full(t));
-const reviewDue=g.topics.filter(t=>E.stateOf(S,g,t.id,now)==='review').sort((a,b)=>S.ts[a.id].due-S.ts[b.id].due).map(t=>full(t,{dueAt:new Date(S.ts[t.id].due).toISOString(),box:S.ts[t.id].box}));
+const reviewDue=E.dueReviews(S,g,now).map(t=>full(t,{dueAt:new Date(S.ts[t.id].due).toISOString(),box:S.ts[t.id].box}));
 // ---------- weak spots ----------
 const SLOW=30,IDLE=600;const W={};const T=id=>W[id]??={topicId:id,name:g.byId[id]?.name,subject:g.byId[id]?.subject,domain:g.byId[id]?.domain,answers:0,correct:0,misses:0,hints:0,slow:0,failedReviews:0,unsure:0,stuck:0,skipped:0,secs:[],qtypes:{},examples:[]};
 for(const l of logs){if(!g.byId[l.topicId])continue;
