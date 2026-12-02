@@ -52,6 +52,14 @@ test('a missed spot-check sends the skill back to learning, withdraws the guesse
   assert.equal(x.r.done,true);assert.equal(S.ts[X].st,'learning');assert.equal(S.ts[X].how,'direct');assert.equal(S.ts[X].box,0);
   assert.equal(S.ts[Y],undefined,'inferred dependent withdrawn (failUp)');const m=x.ev.find(e=>e.event==='spotMiss');assert.ok(m);assert.equal(m.topicId,X);assert.ok(m.withdrawn>=1);
   assert.equal(S.quests[D].gates[1].n,1,'counts toward the gate');});
+test('a spot-check missed on the first try then right on the retry is a miss: back to learning, not verified (v0.9.7)',()=>{const {S,pack}=setup({due:0});inf(S,X,.5);inf(S,Y,.7);
+  const gi=toGate(S,pack);assert.equal(gi.topicId,X);let x=E.submit(S,g,'zzz wrong',now);assert.equal(x.r.retry,true);const pts=S.points;x=E.submit(S,g,gi.answer,now);
+  assert.equal(x.r.done,true);assert.equal(x.r.correct,true,'the retry itself is still graded right');assert.equal(x.r.spot.verified,false);
+  const r=S.ts[X];assert.equal(r.st,'learning');assert.equal(r.how,'direct');assert.equal(r.box,0);assert.equal(r.verified,undefined,'not verified');assert.equal(r.box0,undefined);
+  assert.equal(S.ts[Y],undefined,'inferred dependent withdrawn (failUp)');const m=x.ev.find(e=>e.event==='spotMiss');assert.ok(m);assert.equal(m.topicId,X);assert.ok(!x.ev.some(e=>e.event==='verified'));
+  assert.ok(!x.r.medal&&!x.ev.some(e=>e.event==='medal'),'no medal');assert.ok(S.points>pts,'retry points still awarded');assert.equal(S.quests[D].gates[1].n,1,'counts toward the gate');});
+test('a spot-check right on the first try is still verified (v0.9.7 regression guard)',()=>{const {S,pack}=setup({due:0});inf(S,X,.5);
+  const gi=toGate(S,pack);assert.equal(gi.topicId,X);const x=E.submit(S,g,gi.answer,now);assert.equal(x.r.spot.verified,true);assert.equal(S.ts[X].verified,now);assert.equal(S.ts[X].how,'direct');assert.equal(S.ts[X].st,'mastered');});
 test('a gate behind the learner (its stage already started, e.g. a quest begun before gates) shows as open, not locked',()=>{const {S,pack}=setup({n:7});
   for(const [j] of pack.topics[1].questions.entries())S.packSeen[`${D}:${pack.topics[1].topicId}:${j}`]=1;for(const [j] of pack.topics[0].questions.entries())S.packSeen[`${D}:${pack.topics[0].topicId}:${j}`]=1;
   const q=E.questInfo(S,g,pack);const g1=q.gates.find(x=>x.before===1);assert.equal(g1.state,'open');assert.equal(g1.passed,true);

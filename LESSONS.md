@@ -61,8 +61,8 @@ With a big backlog a quest gets 4 items at each of its 3 gates, so 12 review ans
 reach the learner every day they play, even when a session stops between gates or a quest runs over several days.
 
 **Spot-checks.** About 1 gate item in 3 (and every gate item when nothing is due) is a quick check of a skill the app
-only *inferred* and never saw: the one with the most dependent skills, then the lowest confidence. Right: the skill
-counts as shown directly (`verified`). Miss: it goes back to learning and the guesses built on it are withdrawn. A
+only *inferred* and never saw: the one with the most dependent skills, then the lowest confidence. Right on the first try: the skill
+counts as shown directly (`verified`). Miss (a right retry after a first-try miss counts as a miss): it goes back to learning and the guesses built on it are withdrawn. A
 spot-check never awards a medal. The export's `unverifiedInferred` counts the inferred skills not checked yet.
 
 ## Coverage (explore new areas)
