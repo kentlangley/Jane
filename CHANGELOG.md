@@ -9,7 +9,7 @@ Dates are Pacific Time.
 - **Jane runs under a sub-path.** The kid app, the parent report and the About page use relative URLs, so a host can
   serve Jane at `/jane/` (or any folder) instead of the site root. Served at the root, nothing changes.
 - **A topic map can name its own islands.** When `tax.json` carries `islands` (`{subject: {x, y, r, e, c}}`), the
-  Map uses them, so a map with other subjects gets real islands instead of spare islets.
+  Map draws those islands and no others, so a map with other subjects gets real islands and no empty Marble ones.
 
 ### Fixed
 - **Jane plays a topic map without Marble's subjects.** The pizza starter is skipped when its topic is not on the map,

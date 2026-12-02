@@ -103,7 +103,7 @@ function ensureIslands(){let k=0;for(const t of TAX.topics){if(ISL[t.subject])co
 const COL={m:'#ffc400',v:'#ff6d00',r:'#00e676',l:'#2979ff',x:'#b0bec5'},SN={m:'Mastered ⭐',v:'Review due 🧠',r:'Ready to explore 🟢',l:'Learning 🔵',x:'Still to go 🔒'};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296;};
 let layout=null,mapData=null,zoomed=null;
-async function loadMap(){if(!TAX){TAX=await (await fetch('tax.json')).json();if(TAX.islands)Object.assign(ISL,TAX.islands);}if(!layout){ensureIslands();layout=doLayout();TAX.idx=Object.fromEntries(TAX.topics.map((t,i)=>[t.id,i]));}
+async function loadMap(){if(!TAX){TAX=await (await fetch('tax.json')).json();if(TAX.islands){for(const k of Object.keys(ISL))delete ISL[k];Object.assign(ISL,TAX.islands);}}if(!layout){ensureIslands();layout=doLayout();TAX.idx=Object.fromEntries(TAX.topics.map((t,i)=>[t.id,i]));}
  mapData=await api('api/map');try{drawMap();}catch(e){console.error(e);$('world').innerHTML='<p class="small">Oops, the map hiccuped. Try again in a moment! 🧭</p>';}drawBars();}
 // Live map merge after a grind mini ends: patch codes/progress and redraw without requiring a tab click.
 function applyMap(m){if(!m||(!m.codes&&!m.progress))return;

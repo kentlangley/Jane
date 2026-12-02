@@ -23,5 +23,7 @@ test('the browser app uses no root paths, so Jane runs under a sub-path',()=>{
   const root=/(?:href|src)="\/(?!\/)|['"`]\/(?:api\/|parent\b|tax\.json|glossary\.json|about\.html|app\.(?:js|css)|vendor\/|fx\.js|picker\.js|trophies\.js)/;
   for(const f of files){const s=fs.readFileSync(path.join(ROOT,f),'utf8');const m=s.match(root);assert.equal(m,null,`${f} has a root path: ${m?.[0]}`);}});
 
-test('tax.json can declare its own islands',()=>{
-  const s=fs.readFileSync(path.join(ROOT,'public/app.js'),'utf8');assert.match(s,/if\(TAX\.islands\)Object\.assign\(ISL,TAX\.islands\)/);});
+test('tax.json can name its own islands, and then the Map draws only those',()=>{
+  // a map that names its islands draws only those (plus spare islets for any subject it left out), never Marble's
+  const s=fs.readFileSync(path.join(ROOT,'public/app.js'),'utf8');
+  assert.match(s,/if\(TAX\.islands\)\{for\(const k of Object\.keys\(ISL\)\)delete ISL\[k\];Object\.assign\(ISL,TAX\.islands\);\}/);});
