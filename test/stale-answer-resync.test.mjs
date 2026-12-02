@@ -96,9 +96,9 @@ test('client sends itemId and rev, retries stale writes, and reconciles the card
   assert.match(js,/itemId:st\?\.item\?\.id/);
   assert.match(js,/rev:st\?\.rev/);
   assert.match(js,/writeBody\(\{answer:v\}\)/);
-  assert.match(js,/postWrite\('\/api\/answer'/);
-  assert.match(js,/postWrite\('\/api\/stuck'/);
-  assert.match(js,/postWrite\('\/api\/skip'/);
+  assert.match(js,/postWrite\('api\/answer'/);
+  assert.match(js,/postWrite\('api\/stuck'/);
+  assert.match(js,/postWrite\('api\/skip'/);
   assert.match(js,/if\(r\.mismatch\)\{syncCard\(r\)/);
   assert.match(js,/if\(r\.retry\)\{const how=syncCard\(r\);say\(r\.jane\)/);
   assert.match(js,/if\(id&&id!==shownItemId\)\{render\(r\.state\)/);

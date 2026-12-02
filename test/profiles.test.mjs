@@ -99,7 +99,7 @@ test('PIN profile: kid APIs need the PIN cookie; wrong PIN refused; right PIN re
   assert.equal((await call(env,'/api/profiles',undefined,'jl=kid')).json.picker,true);assert.equal((await call(env,'/api/state')).json.name,'Sam');});
 
 test('the kid app loads picker.js before app.js and app.js waits for it',()=>{const h=fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8');
-  assert.ok(h.indexOf('/picker.js')>0&&h.indexOf('/picker.js')<h.indexOf('/app.js'));assert.match(fs.readFileSync(path.join(ROOT,'public/app.js'),'utf8'),/window\.janeWho/);});
+  assert.ok(h.indexOf('"picker.js')>0&&h.indexOf('"picker.js')<h.indexOf('"app.js'));assert.match(fs.readFileSync(path.join(ROOT,'public/app.js'),'utf8'),/window\.janeWho/);});
 
 // ---- Slice 3: parent view per kid + add a learner ----
 const parentData=async(env,q='')=>{const r=await worker.fetch(new Request('http://x/parent'+q),env);const h=await r.text();return JSON.parse(h.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1].replace(/\\u003c/g,'<'));};

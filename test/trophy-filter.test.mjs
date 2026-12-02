@@ -21,4 +21,4 @@ test('counts on the chips match the medal list; a type with 0 shows a friendly e
   assert.equal(C.map(c=>c.tier).join(),'all,quest,legendary,gold,silver,bronze');assert.equal(TF.filter(M,'bronze').length,0);assert.match(TF.empty('bronze',M.length),/No Bronze medals yet/);
   assert.match(TF.empty('all',0),/No medals yet/);assert.ok(!TF.chips(M.filter(m=>m.tier!=='quest'),'all').some(c=>c.tier==='quest'),'no Quest chip before a quest medal');});
 test('the chips are real, labelled buttons (keyboard and screen-reader friendly)',()=>{const h=TF.chipsHTML(M,'gold');const n=(h.match(/<button type="button"/g)||[]).length;assert.equal(n,6);
-  assert.match(chip(h,'gold'),/aria-label="Gold: 1 medal"/);assert.ok(fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('<script src="/trophies.js" defer></script><script src="/app.js"'));});
+  assert.match(chip(h,'gold'),/aria-label="Gold: 1 medal"/);assert.ok(fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('<script src="trophies.js" defer></script><script src="app.js"'));});

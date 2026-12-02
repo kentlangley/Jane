@@ -36,7 +36,7 @@ test('client shows high-five celebration with three post-quest options',()=>{
   assert.match(js,/qc-reinforce/);
   assert.match(js,/qc-grind/);
   assert.match(js,/qc-play/);
-  assert.match(js,/\/api\/reinforce/);
+  assert.match(js,/'api\/reinforce'/);
   assert.match(js,/Grind a Trail/);
   assert.match(js,/Mini-games/);
   assert.match(js,/Reinforcement/);
@@ -62,7 +62,7 @@ test('post-quest: client locks answers and Mini-games always fetches /api/next (
   assert.match(js,/if\(r\.questDone\)\{lockAnswers\(\);chips\(r\.state\);window\._afterQuest=r\.state;setTimeout/);
   assert.doesNotMatch(js,/\$\('qc-play'\)\.onclick=\(\)=>\{close\(\);const s=state\|\|window\._afterQuest/);
   assert.match(js,/\$\('qc-play'\)\.onclick=async\(\)=>\{close\(\);window\._afterQuest=null/);
-  assert.match(js,/await api\('\/api\/next',\{\}\)/);
+  assert.match(js,/await api\('api\/next',\{\}\)/);
 });
 
 test('worker holds next item while questDone celebrates (#106)',()=>{

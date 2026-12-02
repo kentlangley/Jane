@@ -55,7 +55,7 @@ let answerLock=false;
 function lockAnswers(){answerLock=true;$('f').style.display='none';$('mc').innerHTML='';$('extra').innerHTML='';$('a').value='';$('pcard').classList.remove('busy');}
 async function postWrite(path,body){let r,n=0;for(;;){r=await api(path,body);if(!r?.stale||++n>=3)return r;await new Promise(ok=>setTimeout(ok,400));}}
 function syncCard(r){const id=r?.state?.item?.id;if(id&&id!==shownItemId){render(r.state);return 'rendered';}if(r?.state)st=r.state;return 'same';}
-async function send(v){if(answerLock||!v||$('pcard').classList.contains('busy'))return;$('pcard').classList.add('busy');let r;try{r=await postWrite('/api/answer',writeBody({answer:v}));}catch(e){$('pcard').classList.remove('busy');say('Oops, the internet hiccuped. Try again! 🔌');return;}$('pcard').classList.remove('busy');
+async function send(v){if(answerLock||!v||$('pcard').classList.contains('busy'))return;$('pcard').classList.add('busy');let r;try{r=await postWrite('api/answer',writeBody({answer:v}));}catch(e){$('pcard').classList.remove('busy');say('Oops, the internet hiccuped. Try again! 🔌');return;}$('pcard').classList.remove('busy');
  if(r.stale){say(r.jane||'Hang on, that answer was a moment behind. Try it once more? 🔄');return;}
  if(r.mismatch){syncCard(r);say(r.jane||'This question already moved on! Here is the one on your screen. 🙌');return;}
  if(r.error){say(r.jane||'Oops — try the next question! 🙌');return;}
@@ -77,12 +77,12 @@ async function send(v){if(answerLock||!v||$('pcard').classList.contains('busy'))
  if(r.state)render(r.state);say(r.jane);}
 function ask(prev){$('f').style.display='none';$('mc').innerHTML='';$('extra').innerHTML='<div class="choices">'+[['harder','🚀 Harder!'],['same','👍 Keep going'],['easier','🐢 Easier'],['different','🎨 New subject'],['fractions','🍕 Fractions']].map(([c,l])=>`<button onclick="choose('${c}')">${l}</button>`).join('')+'</div>';
  say(prev+` Hey ${LN}, what would you like to do next?`);}
-async function choose(c){const r=await api('/api/choice',writeBody({choice:c}));say(r.jane);render(r.state);}
-async function skip(){const r=await postWrite('/api/skipbonus',writeBody());if(r.stale||r.mismatch){if(r.state)render(r.state);say(r.jane||(r.stale?'Hang on, that answer was a moment behind. Try it once more? 🔄':'This question already moved on! Here is the one on your screen. 🙌'));return;}render(r);say('No problem! Here\'s a new one. 😊');}
+async function choose(c){const r=await api('api/choice',writeBody({choice:c}));say(r.jane);render(r.state);}
+async function skip(){const r=await postWrite('api/skipbonus',writeBody());if(r.stale||r.mismatch){if(r.state)render(r.state);say(r.jane||(r.stale?'Hang on, that answer was a moment behind. Try it once more? 🔄':'This question already moved on! Here is the one on your screen. 🙌'));return;}render(r);say('No problem! Here\'s a new one. 😊');}
 // ---------- "I'm stuck 🤔": hint → worked example → skip for now (never costs a heart, a point or the boss) ----------
-async function stuckTap(){if($('pcard').classList.contains('busy'))return;$('pcard').classList.add('busy');let r;try{r=await postWrite('/api/stuck',writeBody());}finally{$('pcard').classList.remove('busy');}
+async function stuckTap(){if($('pcard').classList.contains('busy'))return;$('pcard').classList.add('busy');let r;try{r=await postWrite('api/stuck',writeBody());}finally{$('pcard').classList.remove('busy');}
  if(!r||(r.error&&!r.mismatch&&!r.stale))return;if(r.stale){say(r.jane||'Hang on, that answer was a moment behind. Try it once more? 🔄');return;}if(r.mismatch){syncCard(r);say(r.jane||'This question already moved on! Here is the one on your screen. 🙌');return;}syncCard(r);say(r.jane);showHelp(r.stuck);}
-async function skipNow(){if($('pcard').classList.contains('busy'))return;$('pcard').classList.add('busy');let r;try{r=await postWrite('/api/skip',writeBody());}finally{$('pcard').classList.remove('busy');}
+async function skipNow(){if($('pcard').classList.contains('busy'))return;$('pcard').classList.add('busy');let r;try{r=await postWrite('api/skip',writeBody());}finally{$('pcard').classList.remove('busy');}
  if(!r||(r.error&&!r.mismatch&&!r.stale))return;if(r.stale){say(r.jane||'Hang on, that answer was a moment behind. Try it once more? 🔄');return;}if(r.mismatch){syncCard(r);say(r.jane||'This question already moved on! Here is the one on your screen. 🙌');return;}if(r.questDone){lockAnswers();chips(r.state);window._afterQuest=r.state;setTimeout(()=>questCelebrate(r.questDone,r.state),300);say(r.jane);return;}if(r.miniDone){chips(r.state);return miniEnd(r);}if(r.state)render(r.state);say(r.jane);}
 function tryAgain(){if(st?.item?.type==='input'){$('a').focus();$('a').select();}else $('mc').scrollIntoView({behavior:'smooth',block:'center'});}
 function showHelp(h){const el=$('help');if(!h){el.hidden=true;el.innerHTML='';return;}el.hidden=false;const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
@@ -91,7 +91,7 @@ function showHelp(h){const el=$('help');if(!h){el.hidden=true;el.innerHTML='';re
   <div class="hb"><button type="button" onclick="tryAgain()">✏️ I'll try!</button><button type="button" class="skipb" onclick="skipNow()">⏭️ Skip for now</button></div><div class="small">Skipping is OK! No hearts lost. We'll come back to it later.</div></div>`;
  if(window.FX)FX.enter(el);}
 $('stuckf').onclick=()=>stuckTap();
-async function next(){if(window._questDone){const q=window._questDone;window._questDone=null;const s=window._next;window._next=null;chips(s);return questCelebrate(q,s);}if(window._mini){const m=window._mini;window._mini=null;return miniEnd(m);}render(window._next||await api('/api/next',writeBody()));window._next=null;}
+async function next(){if(window._questDone){const q=window._questDone;window._questDone=null;const s=window._next;window._next=null;chips(s);return questCelebrate(q,s);}if(window._mini){const m=window._mini;window._mini=null;return miniEnd(m);}render(window._next||await api('api/next',writeBody()));window._next=null;}
 $('f').onsubmit=e=>{e.preventDefault();send($('a').value.trim());};
 // ---------- world map ----------
 const ISL={Science:{x:290,y:540,r:250,e:'🔬',c:'#66bb6a'},Mathematics:{x:950,y:340,r:240,e:'🔢',c:'#42a5f5'},English:{x:1280,y:740,r:180,e:'📚',c:'#ab47bc'},History:{x:680,y:860,r:105,e:'🏛️',c:'#8d6e63'},
@@ -103,8 +103,8 @@ function ensureIslands(){let k=0;for(const t of TAX.topics){if(ISL[t.subject])co
 const COL={m:'#ffc400',v:'#ff6d00',r:'#00e676',l:'#2979ff',x:'#b0bec5'},SN={m:'Mastered ⭐',v:'Review due 🧠',r:'Ready to explore 🟢',l:'Learning 🔵',x:'Still to go 🔒'};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296;};
 let layout=null,mapData=null,zoomed=null;
-async function loadMap(){if(!TAX)TAX=await (await fetch('/tax.json')).json();if(!layout){ensureIslands();layout=doLayout();TAX.idx=Object.fromEntries(TAX.topics.map((t,i)=>[t.id,i]));}
- mapData=await api('/api/map');try{drawMap();}catch(e){console.error(e);$('world').innerHTML='<p class="small">Oops, the map hiccuped. Try again in a moment! 🧭</p>';}drawBars();}
+async function loadMap(){if(!TAX){TAX=await (await fetch('tax.json')).json();if(TAX.islands)Object.assign(ISL,TAX.islands);}if(!layout){ensureIslands();layout=doLayout();TAX.idx=Object.fromEntries(TAX.topics.map((t,i)=>[t.id,i]));}
+ mapData=await api('api/map');try{drawMap();}catch(e){console.error(e);$('world').innerHTML='<p class="small">Oops, the map hiccuped. Try again in a moment! 🧭</p>';}drawBars();}
 // Live map merge after a grind mini ends: patch codes/progress and redraw without requiring a tab click.
 function applyMap(m){if(!m||(!m.codes&&!m.progress))return;
  if(!mapData)mapData={codes:m.codes||'',focus:null,current:null,progress:m.progress||{}};
@@ -112,7 +112,7 @@ function applyMap(m){if(!m||(!m.codes&&!m.progress))return;
  // Keep header % in sync with map progress while grinding (stones + bars + chip).
  if(m.progress){if(st)st.progress=m.progress;const el=$('pct');if(el)el.textContent=`🗺️ ${m.progress.pct}%`;}
  if(layout&&mapData.codes){try{drawMap();drawBars();}catch(e){console.error(e);}}}
-async function refreshMap(){try{const m=await api('/api/map');applyMap(m);}catch(e){console.error(e);}}
+async function refreshMap(){try{const m=await api('api/map');applyMap(m);}catch(e){console.error(e);}}
 // Rebuild progress.by / tot from codes so a codes-only patch never leaves X/Y and bars stale.
 function progressFromCodes(codes){const by={},tot={mastered:0,review:0,ready:0,learning:0,locked:0},M={m:'mastered',v:'review',r:'ready',l:'learning',x:'locked'};
  TAX.topics.forEach((t,i)=>{const s=M[codes[i]||'x']||'locked';tot[s]++;const b=by[t.subject]??={total:0,mastered:0,review:0,ready:0,learning:0,locked:0};b.total++;b[s]++;});
@@ -224,7 +224,7 @@ const segDone=(b,t)=>{const done=(b.mastered||0)+(b.review||0);
 $('zoomout').onclick=()=>{zoomed=null;drawMap();};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const sw=()=>{document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1;});for(const v of['play','map','trophies','quests','market'])$(v).hidden=b.dataset.v!==v;};window.FX?FX.view(sw):sw();if(b.dataset.v==='map')loadMap();if(b.dataset.v==='market')loadMarket();if(b.dataset.v==='trophies')loadTrophies();if(b.dataset.v==='quests')loadQuests();});
 // learner profiles: wait for picker.js; while "Who's playing?" shows, nothing loads (the pick reloads the page)
-loadGloss().finally(()=>Promise.resolve(window.janeWho).then(w=>{if(w?.picker)return;return api('/api/state').then(s=>{render(s);questDot(s);const after=()=>{if(s.finaleReveal)finaleReveal(s.campaign);else if(s.newQuest&&!location.hash&&s.quest)questReveal(s.quest);};
+loadGloss().finally(()=>Promise.resolve(window.janeWho).then(w=>{if(w?.picker)return;return api('api/state').then(s=>{render(s);questDot(s);const after=()=>{if(s.finaleReveal)finaleReveal(s.campaign);else if(s.newQuest&&!location.hash&&s.quest)questReveal(s.quest);};
   // Fallback: a due check-in still shows on app open if it was not answered after the last quest
   if(s.feedback?.pending&&!location.hash)feedbackCard(s.feedback,{then:after});else after();});}));
 if(location.hash==='#quests')document.querySelector('.tab[data-v=quests]').click();
@@ -308,7 +308,7 @@ function reveal(m,inf,onClose){const o=document.createElement('div');o.className
  document.body.appendChild(o);confetti(m.tier==='legendary'?140:90);const close=()=>{o.classList.add('out');setTimeout(()=>{o.remove();onClose&&onClose();},350);};o.querySelector('button').onclick=close;o.onclick=e=>{if(e.target===o)close();};}
 // Trophy Case: medal-type chips are filter buttons (public/trophies.js); the grid keeps its cells and AutoAnimate moves them
 let tFilter='all',tAnim=false;
-async function loadTrophies(){const d=await api('/api/trophies');const TF=window.TrophyFilter,M=d.medals||[];if(!TF.chips(M,tFilter).some(c=>c.tier===tFilter))tFilter='all';
+async function loadTrophies(){const d=await api('api/trophies');const TF=window.TrophyFilter,M=d.medals||[];if(!TF.chips(M,tFilter).some(c=>c.tier===tFilter))tFilter='all';
  const grid=$('tgrid');if(!tAnim&&window.UIK?.autoAnimate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){UIK.autoAnimate(grid,{duration:260,easing:'ease-out'});tAnim=true;}
  const cells=M.map((m,i)=>{const b=document.createElement('button');b.className='tcell t-'+m.tier;b.dataset.i=i;if(m.grad)b.classList.add('grad');b.innerHTML=`${m.grad?'<b class="gradrib">🎓 Graduate</b>':''}${medalSVG(m,72)}<span>${esc(m.name)}</span>`;b.onclick=()=>detail(m);return b;});
  const draw=()=>{$('tcount').innerHTML=TF.chipsHTML(M,tFilter);$('tcount').querySelectorAll('.tc').forEach(c=>c.onclick=()=>{const t=c.dataset.tier,kb=document.activeElement===c;tFilter=TF.next(tFilter,t);draw();if(kb)$('tcount').querySelector(`.tc[data-tier="${t}"]`)?.focus();});
@@ -319,8 +319,8 @@ async function loadTrophies(){const d=await api('/api/trophies');const TF=window
  function detail(m){$('tdetail').hidden=false;
   $('tdetail').innerHTML=`<div class="tdbox">${medalSVG(m,120)}<h3>${esc(m.name)}</h3><div class="tier-pill t-${m.tier}">${TIER[m.tier].n}${m.boss?' · Boss win!':''}</div><p class="small">${ISL[m.subject]?.e||''} ${esc(m.subject)} › ${esc(m.domain)}</p><p>You earned this for: <b>${esc(m.why)}</b></p><p class="small">Won ${new Date(m.at).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'})}</p><button onclick="$('tdetail').hidden=true">Close</button></div>`;}}
 // preview the unlock animation with the latest medal (no progress change): /#medal-preview
-if(location.hash==='#medal-preview')api('/api/state').then(s=>s.medals?.[0]&&reveal(s.medals[0],0));
-if(location.hash==='#campaign-preview'){document.querySelector('.tab[data-v=play]')?.click();api('/api/state').then(s=>{campaignHUD(s);const el=$('campaign');if(el){el.hidden=false;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});el.classList.add('preview');}});
+if(location.hash==='#medal-preview')api('api/state').then(s=>s.medals?.[0]&&reveal(s.medals[0],0));
+if(location.hash==='#campaign-preview'){document.querySelector('.tab[data-v=play]')?.click();api('api/state').then(s=>{campaignHUD(s);const el=$('campaign');if(el){el.hidden=false;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});el.classList.add('preview');}});
 }
 
 // ---------- illustrations: pack scenes (emoji or inline SVG) + app templates ----------
@@ -397,7 +397,7 @@ function questStrip(s,p){const el=$('qstrip');if(!el)return;const Q=s.quest;
   el.hidden=true;return;}
  if(!String(p.ptype||'')&&!p.gate){el.hidden=true;return;}
  el.hidden=false;el.className='qstrip';el.innerHTML=`<div class="qsh">${esc(Q.emoji)} <b>${esc(Q.title)}</b> <span class="small">Stage ${Math.min(Q.stages.length,Q.current+1)} of ${Q.stages.length}${Q.date?` · ${esc(Q.date)}`:''}</span></div>${s.quests?.boost?`<div class="boost">${esc(s.quests.boost.emoji)} ${gl(s.quests.boost.message||'')}</div>`:''}${qpath(Q,{cur:true})}`;}
-async function miniQuit(){const s=await api('/api/mini/quit',{});trailDone=new Set();render(s);goMap(s.mini?.subject);}
+async function miniQuit(){const s=await api('api/mini/quit',{});trailDone=new Set();render(s);goMap(s.mini?.subject);}
 function goMap(sub){trailDone=new Set();if(window._afterMini){render(window._afterMini);window._afterMini=null;}if(sub)zoomed=sub;document.querySelector('.tab[data-v=map]').click();}
 async function miniEnd(r){const m=r.miniDone;$('f').style.display='none';$('mc').innerHTML='';
  // Update map stone colors + subject progress immediately from the answer payload, then confirm with /api/map.
@@ -416,14 +416,14 @@ async function miniEnd(r){const m=r.miniDone;$('f').style.display='none';$('mc')
  $('extra').innerHTML=`<div class="miniend"><div class="big">${m.mastered?'🏆':'🌟'}</div><b>${title}</b>${n?`<p class="small">Keep grinding ${esc(m.subject)} as long as you want.</p>`:''}<div class="trailacts">${cont}${back}</div></div>`;
  confetti(m.mastered?70:30);window._afterMini=r.state;
  $('trailback').onclick=()=>goMap(m.subject);
- if(n)$('trailgo').onclick=async()=>{const s=await api('/api/explore',{topicId:n.topicId,continue:true});if(s.error){say(s.error);return goMap(m.subject);}document.querySelector('.tab[data-v=play]').click();render(s);say(`Trail continues: ${n.name}! 🛤️`);};
+ if(n)$('trailgo').onclick=async()=>{const s=await api('api/explore',{topicId:n.topicId,continue:true});if(s.error){say(s.error);return goMap(m.subject);}document.querySelector('.tab[data-v=play]').click();render(s);say(`Trail continues: ${n.name}! 🛤️`);};
  else setTimeout(()=>{if(!$('play').hidden&&$('extra').querySelector('.miniend'))goMap(m.subject);},4500);}
 function stoneCard(i){const t=TAX.topics[i],c=mapData.codes[i];const o=document.createElement('div');o.className='scard';
  const act=c==='r'||c==='l'?['🚀 Explore now!','explore']:c==='v'?['🧠 Practice now','practice']:null;
  o.innerHTML=`<div class="scbox s-${c}"><button class="x" aria-label="close">✕</button><div class="scemo">${esc(t.ic||'⭐')}</div><h3>${esc(t.sn||t.name)}</h3><div class="pill p-${c}">${SN[c]}</div><p class="small">${esc(t.domain)} · ages ${t.ageRangeStart}+</p>
  ${act?`<button class="bigbtn ${act[1]}" id="scgo">${act[0]}</button><div class="small">${act[1]==='explore'?'A quick mini-adventure — then keep going on this trail if you want!':'A quick memory check to keep it shiny!'}</div>`:c==='m'?'<p>⭐ You already mastered this one!</p>':'<p>🔒 Unlock the stones before it first!</p>'}</div>`;
  document.body.appendChild(o);const close=()=>o.remove();o.querySelector('.x').onclick=close;o.onclick=e=>{if(e.target===o)close();};
- if(act)$('scgo').onclick=async()=>{trailDone=new Set();const s=await api('/api/explore',{topicId:t.id});close();if(s.error){say(s.error);return;}document.querySelector('.tab[data-v=play]').click();render(s);say(act[1]==='explore'?`Let's explore "${t.sn||t.name}"! 🚀`:`Memory check: "${t.sn||t.name}"! 🧠`);};}
+ if(act)$('scgo').onclick=async()=>{trailDone=new Set();const s=await api('api/explore',{topicId:t.id});close();if(s.error){say(s.error);return;}document.querySelector('.tab[data-v=play]').click();render(s);say(act[1]==='explore'?`Let's explore "${t.sn||t.name}"! 🚀`:`Memory check: "${t.sn||t.name}"! 🧠`);};}
 
 // ---------- quests: reveal, tab, medal ----------
 function questDot(s){const d=document.querySelector('.tab[data-v=quests] .dot');if(d)d.hidden=!s.newQuest;}
@@ -443,19 +443,19 @@ function questReveal(Q){const o=document.createElement('div');o.className='qreve
  const later=()=>{close();say(`${Q.finale?'The Final Boss':'Your quest'} will wait for you in 🗺️ Quests. Tap ⚔️ Start there when you're ready!`);};
  document.addEventListener('keydown',onKey);$('qrlater').onclick=later;
  $('qstart').onclick=async()=>{if(busy)return;busy=true;const b=$('qstart'),er=$('qrerr');b.disabled=true;er.hidden=true;let s;
-  try{s=await api('/api/quest/start',{date:Q.date});}catch(e){busy=false;b.disabled=false;er.textContent='Oops, the internet hiccuped. Tap the button again! 🔌';er.hidden=false;return;}
+  try{s=await api('api/quest/start',{date:Q.date});}catch(e){busy=false;b.disabled=false;er.textContent='Oops, the internet hiccuped. Tap the button again! 🔌';er.hidden=false;return;}
   if(s.error){close();say(s.error);return;}close();document.querySelector('.tab[data-v=play]').click();render(s);questDot(s);say(`Let's go! Stage 1: ${Q.stages[0].name}! ${Q.stages[0].emoji}`);};}
 // v0.5: one quest at a time: the current quest big, a secret "Next up: ???" teaser, then the finished ones
 function qcardHTML(q,big){return`<div class="qcard ${big?'cur':''} ${q.today&&big?'now':''} ${q.completed?'won':''}"><div class="qch"><span class="qemo">${esc(q.emoji)}</span><div><b>${esc(q.title)}</b>${q.finale?'<span class="newtag fbtag">👑 FINAL BOSS</span>':''}${big&&!q.started&&q.isQuest?'<span class="newtag">NEW!</span>':''}<div class="small">${q.today?'Today’s quest':new Date(q.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · ${q.completed?'🏅 Won!':q.started?'In progress':q.isQuest?'Not started':'Adventure'}</div></div></div>
   ${big&&q.hook?`<p>${esc(q.hook)}</p>`:''}${qpath(q)}
   <div class="track"><i style="width:${q.pct}%;background:linear-gradient(90deg,#00e676,#ffd54f)"></i></div><div class="small">${q.done} / ${q.total} steps · ${q.pct}% ${q.completed?`· ${esc(q.medal.emoji)} ${esc(q.medal.name)}`:''}</div>
   ${big&&q.boost?`<div class="boost">${esc(q.boost.emoji)} ${esc(q.boost.message||'')}</div>`:''}${big&&q.isQuest&&!q.completed?`<button class="qgo">${q.started?'▶ Keep going':'⚔️ Start'}</button>`:''}</div>`;}
-async function loadQuests(){const d=await api('/api/quests');const el=$('qlist'),q=d.current;
+async function loadQuests(){const d=await api('api/quests');const el=$('qlist'),q=d.current;
  $('qcapline').innerHTML=q&&q.isQuest&&!q.completed?`<b>🗺️ Your quest: ${esc(q.title)}</b>`:'';
  el.innerHTML=(q?qcardHTML(q,true):'<p>No quest right now. Check back tomorrow! 🗺️</p>')
   +(d.nextUp?'<div class="qcard nextup"><div class="qch"><span class="qemo">❓</span><div><b>Next up: ???</b><div class="small">🗝️ Finish your quest to unlock it!</div></div></div></div>':'')
   +(d.finished.length?`<h3 class="qfin">🏅 Finished quests</h3>${d.finished.map(f=>qcardHTML(f,false)).join('')}`:'');
- const b=el.querySelector('.qgo');if(b)b.onclick=async()=>{if(!q.started)return questReveal(q);const s=await api('/api/quest/start',{date:q.date});document.querySelector('.tab[data-v=play]').click();if(s.error)return say(s.error);render(s);say(`Back to "${q.title}"! You've got this! 💪`);};}
+ const b=el.querySelector('.qgo');if(b)b.onclick=async()=>{if(!q.started)return questReveal(q);const s=await api('api/quest/start',{date:q.date});document.querySelector('.tab[data-v=play]').click();if(s.error)return say(s.error);render(s);say(`Back to "${q.title}"! You've got this! 💪`);};}
 function questMedal(m){questCelebrate(m,st);} // back-compat
 // High-five when a quest finishes: medal + trail progress, then Reinforcing / Grind a Trail / Mini-games.
 function questCelebrate(m,state){document.querySelectorAll('.qcelebrate').forEach(x=>x.remove());
@@ -479,10 +479,10 @@ function questCelebrate(m,state){document.querySelectorAll('.qcelebrate').forEac
  say(m.finale?`🎓 You graduated to the Big Leagues! "${m.title}" is won!`:`🙌 High five! You finished "${m.title}"!`);
  const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),400);};
  // Must pick an option — no silent dismiss by clicking the backdrop.
- $('qc-reinforce').onclick=async()=>{const s=await api('/api/reinforce',{topicIds:m.topicIds||[]});close();
+ $('qc-reinforce').onclick=async()=>{const s=await api('api/reinforce',{topicIds:m.topicIds||[]});close();
   if(s.error){say(s.error);render(state||window._afterQuest||s);return;}document.querySelector('.tab[data-v=play]').click();render(s);say('🧠 Reinforcement time — quick practice on what you covered!');window._afterQuest=null;};
  $('qc-grind').onclick=()=>{close();window._afterQuest=null;trailDone=new Set();goMap(sub||undefined);say(`🛤️ Grind time — pick a stone on ${subLbl}!`);};
- $('qc-play').onclick=async()=>{close();window._afterQuest=null;document.querySelector('.tab[data-v=play]').click();const s=await api('/api/next',{});render(s);say('🎲 Mini-games! Have fun!');};
+ $('qc-play').onclick=async()=>{close();window._afterQuest=null;document.querySelector('.tab[data-v=play]').click();const s=await api('api/next',{});render(s);say('🎲 Mini-games! Have fun!');};
  // Due check-in: ask right after the high-five, before the next-step buttons, so it does not greet them on the next open.
  const ask=!m.finale&&state?.feedback?.pending&&m.date!=='preview'&&state.feedback.questions?.length;
  const acts=o.querySelector('.qcacts'),qask=o.querySelector('.qcask');
@@ -501,7 +501,7 @@ function gradHTML(m){const G=m.graduation||{},R=m.recap||[];
   ${R.length?`<div class="grecap"><h3>🏅 Your ${n} quest medal${n===1?'':'s'}${R.some(q=>q.finale)?' + the Final Boss':''}</h3><ul>${cells}</ul></div>`:''}
   ${G.parentMessage?`<div class="gparent"><div class="gph">💌 A message for you</div><p class="gpm">${esc(G.parentMessage)}</p></div>`:''}`;}
 if(location.hash==='#graduation-preview'){document.querySelector('.tab[data-v=play]')?.click();
- api('/api/state').then(s=>{campaignHUD(s);const h=s.campaign?.history||[],q=s.quest;
+ api('api/state').then(s=>{campaignHUD(s);const h=s.campaign?.history||[],q=s.quest;
   questCelebrate({date:'preview',finale:true,title:q?.title||'The Finale',name:q?.medal?.name||'Graduate Medal',emoji:q?.medal?.emoji||'🎓',subjects:['Mathematics'],preferSubject:'Mathematics',topicIds:[],trail:{filled:s.campaign?.filled||0,trailLen:s.campaign?.trailLen||12},stages:q?.stages?.length||5,
    recap:[...h,{name:q?.medal?.name||'Graduate Medal',emoji:q?.medal?.emoji||'🎓',title:q?.title||'',finale:true}],
    graduation:q?.graduation||{title:'You graduated!',message:'(Preview) Jane\'s send-off shows here.',parentMessage:'(Preview) The message from your grown-up shows here once the Finale medal is won.'}},s);});}
@@ -520,7 +520,7 @@ function feedbackCard(F,{then,preview}={}){if(!F?.questions?.length||document.qu
  document.body.appendChild(o);setTimeout(()=>$('fbq0')?.focus(),200);say('💡 Quick break! Jane wants your ideas.');
  let busy=false;const onKey=e=>{if(e.key==='Escape')later();};document.addEventListener('keydown',onKey);
  const close=()=>{document.removeEventListener('keydown',onKey);o.classList.add('out');setTimeout(()=>{o.remove();then?.();},300);};
- const post=async b=>{if(preview)return{ok:true,saved:!b.skip};try{return await api('/api/feedback',b);}catch(e){return{error:'Oops, the internet hiccuped. Tap again! 🔌'};}};
+ const post=async b=>{if(preview)return{ok:true,saved:!b.skip};try{return await api('api/feedback',b);}catch(e){return{error:'Oops, the internet hiccuped. Tap again! 🔌'};}};
  const later=async()=>{if(busy)return;busy=true;await post({skip:true});close();say('No problem! Jane will ask another day. 😊');};
  $('fblater').onclick=later;$('fbx').onclick=later;
  $('fbsend').onclick=async()=>{if(busy)return;const ans=F.questions.map((_,i)=>$('fbq'+i).value.trim()),er=$('fberr');
@@ -529,13 +529,13 @@ function feedbackCard(F,{then,preview}={}){if(!F?.questions?.length||document.qu
   if(r.error){busy=false;b.disabled=false;er.textContent=r.error;er.hidden=false;return;}
   close();confetti(25);say('💜 Thanks! Your ideas help make Jane better.');};}
 if(location.hash==='#feedback-preview')setTimeout(()=>feedbackCard({questions:["What's something you've been wondering about lately?","What was the most fun part of Jane lately, and why?"]},{preview:true}),600);
-if(location.hash==='#quest-preview')api('/api/state').then(s=>s.quest&&questReveal(s.quest));
+if(location.hash==='#quest-preview')api('api/state').then(s=>s.quest&&questReveal(s.quest));
 if(location.hash==='#quest-celebrate-preview'){document.querySelector('.tab[data-v=play]')?.click();
- api('/api/state').then(s=>{campaignHUD(s);questCelebrate({date:'preview',title:(s.quest?.title)||'Captain Comet\'s Lost Treasure',name:(s.quest?.medal?.name)||'Comet Treasure Medal',emoji:(s.quest?.medal?.emoji)||'💎',questEmoji:s.quest?.emoji||'🏴‍☠️',subjects:['Mathematics','Science'],preferSubject:'Mathematics',topicIds:[],trail:{filled:s.campaign?.filled||3,trailLen:s.campaign?.trailLen||12},stages:s.quest?.stages?.length||5},s);});}
+ api('api/state').then(s=>{campaignHUD(s);questCelebrate({date:'preview',title:(s.quest?.title)||'Captain Comet\'s Lost Treasure',name:(s.quest?.medal?.name)||'Comet Treasure Medal',emoji:(s.quest?.medal?.emoji)||'💎',questEmoji:s.quest?.emoji||'🏴‍☠️',subjects:['Mathematics','Science'],preferSubject:'Mathematics',topicIds:[],trail:{filled:s.campaign?.filled||3,trailLen:s.campaign?.trailLen||12},stages:s.quest?.stages?.length||5},s);});}
 
 // ---------- glossary: dotted key terms with kid definitions (hover on desktop, tap on phones) ----------
 let GLOSS={},GRE=null,PACKT={},GUSED=new Set();
-async function loadGloss(){try{const d=await (await fetch('/glossary.json')).json();for(const x of d.terms)for(const f of x.t)GLOSS[f.toLowerCase()]={w:x.t[0],e:x.e,d:x.d};}catch(e){}GRE=null;}
+async function loadGloss(){try{const d=await (await fetch('glossary.json')).json();for(const x of d.terms)for(const f of x.t)GLOSS[f.toLowerCase()]={w:x.t[0],e:x.e,d:x.d};}catch(e){}GRE=null;}
 function glReset(){GUSED=new Set();}
 function glEntries(){const all={...GLOSS};for(const [k,v] of Object.entries(PACKT||{}))all[k.toLowerCase()]=typeof v==='string'?{w:k,d:v,e:''}:{w:k,d:v.d||v.def||'',e:v.e||v.emoji||''};return all;}
 let GKEY='';
@@ -551,7 +551,7 @@ function gpop(el){const all=glEntries(),en=all[el.dataset.k];if(!en)return;let p
  if(window.FX&&FX.place(el,p,p.querySelector('.garrow'))){document.querySelectorAll('.gt.open').forEach(x=>x.classList.remove('open'));el.classList.add('open');FX.sound('pop');}else{
  p.style.position='';p.style.left=Math.max(10,Math.min(innerWidth-W-10,r.left+r.width/2-W/2))+'px';const top=r.bottom+8;p.style.top=(top+120>innerHeight?r.top-p.offsetHeight-8:top)+scrollY+'px';
  document.querySelectorAll('.gt.open').forEach(x=>x.classList.remove('open'));el.classList.add('open');}
- if(el.dataset.k!==gpop.last||Date.now()-(gpop.at||0)>5000){gpop.last=el.dataset.k;gpop.at=Date.now();fetch('/api/term',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({term:en.w})}).catch(()=>{});}}
+ if(el.dataset.k!==gpop.last||Date.now()-(gpop.at||0)>5000){gpop.last=el.dataset.k;gpop.at=Date.now();fetch('api/term',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({term:en.w})}).catch(()=>{});}}
 function gclose(){const p=$('gpop');if(p)p.hidden=true;document.querySelectorAll('.gt.open').forEach(x=>x.classList.remove('open'));}
 document.addEventListener('click',e=>{const t=e.target.closest?.('.gt');if(t){e.preventDefault();e.stopPropagation();t.classList.contains('open')?gclose():gpop(t);return;}if(!e.target.closest?.('#gpop'))gclose();},true);
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('.gt');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gpop(t);}if(e.key==='Escape')gclose();});
@@ -583,7 +583,7 @@ addEventListener('scroll',()=>gclose(),{passive:true});
 const MK_GROUP={'skin-ship':'⛵ Ships','skin-avatar':'🙂 Avatars','skin-boss':'👾 Boss skins','skin-theme':'🎨 Map themes',sticker:'🌟 Stickers',prove:'🎟️ Prove it',path:'🧭 Choose your next quest',theme:'🧭 Choose your next quest',extra:'🎒 Handy extras',chest:'🧰 Mystery chests'};
 const mkPid=()=>{const r=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,12));return('p'+r).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);};
 let MK=null,_mkFocus=null;
-async function loadMarket(){let d;try{d=await api('/api/market');}catch{d=null;}if(!d||d.error){$('mlist').innerHTML='<p class="small">The Market is closed for a moment. Try again soon! 🛒</p>';return;}
+async function loadMarket(){let d;try{d=await api('api/market');}catch{d=null;}if(!d||d.error){$('mlist').innerHTML='<p class="small">The Market is closed for a moment. Try again soon! 🛒</p>';return;}
  MK=d;if(st){st.wallet=d.wallet;chips(st);}paintMarket();}
 function mkSetWallet(r){if(r.wallet&&r.items)MK={...MK,wallet:r.wallet,items:r.items,prove:r.prove?.due?r.prove:MK?.prove,path:r.path?.offers?r.path:MK?.path};if(r.state){st=r.state;chips(st);}}
 function paintMarket(){const d=MK;if(!d)return;const W=d.wallet;
@@ -610,13 +610,13 @@ function mkConfirm(it,opt={}){if(!it||!MK)return;mkClose();_mkFocus=document.act
  no.onclick=mkClose;o.onclick=e=>{if(e.target===o)mkClose();};
  o.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();mkClose();}if(e.key==='Tab'){const f=[...o.querySelectorAll('button:not([disabled]),select')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length]?.focus();}};
  yes.onclick=async()=>{yes.disabled=true;let r;const meta=opt.meta?.(o);
-  try{r=await api('/api/market/buy',{pid,item:it.id,meta});}catch{yes.disabled=false;o.querySelector('#mkmsg').textContent='Oops, the internet hiccuped. Tap again: you will only pay once.';return;}
+  try{r=await api('api/market/buy',{pid,item:it.id,meta});}catch{yes.disabled=false;o.querySelector('#mkmsg').textContent='Oops, the internet hiccuped. Tap again: you will only pay once.';return;}
   if(r.error){o.querySelector('#mkmsg').textContent=r.error;return;}
   mkSetWallet(r);
-  if(it.slot&&!r.already){try{const e=await api('/api/market/equip',{slot:it.slot,item:it.id});if(!e.error)mkSetWallet(e);}catch{}}
+  if(it.slot&&!r.already){try{const e=await api('api/market/equip',{slot:it.slot,item:it.id});if(!e.error)mkSetWallet(e);}catch{}}
   mkClose();paintMarket();if(!r.already){if(!(window.FX&&FX.good?.($('mbal'),true)))confetti(30);banner(`🛒 ${esc(it.title)} is yours!`);}opt.after?.(r);};
  setTimeout(()=>yes.focus(),50);}
-async function mkEquip(slot,item){let r;try{r=await api('/api/market/equip',{slot,item});}catch{return;}if(r.error){say(r.error);return;}mkSetWallet(r);paintMarket();}
+async function mkEquip(slot,item){let r;try{r=await api('api/market/equip',{slot,item});}catch{return;}if(r.error){say(r.error);return;}mkSetWallet(r);paintMarket();}
 // prove-it: pick a due review (most overdue first); a gate's own topic is not offered while its gate item is on screen
 function openProve(){document.querySelector('.tab[data-v=market]').click();setTimeout(()=>$('mkprove')?.scrollIntoView({behavior:'smooth',block:'center'}),600);}
 function mkProve(it){const gt=st?.item?.gate?st.item.topicId:null,due=(MK?.prove?.due||[]).filter(d=>d.topicId!==gt);
@@ -647,6 +647,6 @@ function chestReveal(p){const o=document.createElement('div');o.className='freve
 // Jane whisper: spends one hint token on the question on screen (ungraded: never costs a try, a heart or the streak)
 function showWhisper(text){const h=$('help');if(!h)return;h.hidden=false;let box=h.querySelector('.whisper-box');if(!box){box=document.createElement('div');box.className='whisper-box';h.prepend(box);}
  box.innerHTML=`<span class="wlbl">💡 Jane whisper (not the free pep talk above)</span>${esc(text)}`;}
-async function whisperTap(){if($('pcard').classList.contains('busy'))return;let r;try{r=await postWrite('/api/whisper',writeBody());}catch{return;}if(r.stale||r.mismatch){if(r.state)syncCard(r);say(r.jane||r.error||'');return;}if(r.error){say(r.error);return;}
+async function whisperTap(){if($('pcard').classList.contains('busy'))return;let r;try{r=await postWrite('api/whisper',writeBody());}catch{return;}if(r.stale||r.mismatch){if(r.state)syncCard(r);say(r.jane||r.error||'');return;}if(r.error){say(r.error);return;}
  showWhisper(r.whisper);say('💡 That was a Jane whisper — a trap tip for THIS question (not just a pep talk).');if(r.state){st=r.state;if(st.item)st.item.whisper=r.whisper;chips(st);}
  const b=document.querySelector('.whisperb');if(b){b.textContent=r.tokens?`💡 Jane whisper (${r.tokens})`:'💡 Whisper used';b.disabled=true;}}

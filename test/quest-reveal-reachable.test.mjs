@@ -22,6 +22,6 @@ test('the reveal has a way out and a failed start can be retried',()=>{
   const fn=js.slice(js.indexOf('function questReveal('),js.indexOf('function qcardHTML('));assert.ok(fn.length>100);
   assert.match(fn,/class="qrclose" id="qrlater" aria-label="Not now"/,'a visible ✕ "Not now" button');
   assert.match(fn,/\$\('qrlater'\)\.onclick=later/);assert.match(fn,/e\.key==='Escape'/);assert.match(fn,/removeEventListener\('keydown',onKey\)/);
-  assert.match(fn,/try\{s=await api\('\/api\/quest\/start'/,'a network/JSON error no longer leaves a dead button');
+  assert.match(fn,/try\{s=await api\('api\/quest\/start'/,'a network/JSON error no longer leaves a dead button');
   assert.match(fn,/if\(busy\)return;busy=true/,'no double starts');assert.match(fn,/id="qrerr" role="alert"/);
   assert.match(css,/\.qreveal \.qrclose\{position:fixed;top:10px;right:10px/);});

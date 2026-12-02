@@ -389,19 +389,21 @@ export function placementSummary(S,g,pack,now){const L={},beyond=new Set();
   for(const l of Object.values(L))if(!l.passed&&l.tried.length)l.below=Math.min(...l.tried.map(x=>x.band??99));
   return{date:pack.date,at:now,ladders:L,beyondMap:[...beyond]};}
 const BUDGET={Mathematics:6,Science:4,English:4,History:3,'Personal & Social Development':2,'Life Skills':2,Computing:2,'Learning to Learn':2};
-function seedPlacement(S,g,pack){const subs=Object.keys(BUDGET),q=[];const packIds=new Set((pack?.topics||[]).map(t=>t.topicId));
+// subjects without a budget (a topic map other than Marble's) get 2 placement questions each
+const budgetOf=sub=>BUDGET[sub]??2;
+function seedPlacement(S,g,pack){const subs=[...new Set([...Object.keys(BUDGET),...g.topics.map(t=>t.subject)])],q=[];const packIds=new Set((pack?.topics||[]).map(t=>t.topicId));
   // window around the learner's age (ages 9-11 for a 10-10.9 year old); above a subject's taxonomy ceiling, its top band
   const lo0=Math.floor(TARGET_AGE)-1,hi0=Math.floor(TARGET_AGE)+1;
   for(const sub of subs){const top=subjectCeiling(g,sub),lo=Math.min(lo0,top-1),hi=Math.max(Math.min(hi0,top),lo);
     const c=g.topics.filter(t=>t.subject===sub&&t.ageRangeStart>=lo&&t.ageRangeStart<=hi&&unknown(S,t.id));
     c.sort((a,b)=>(packIds.has(b.id)-packIds.has(a.id))*100+(ancestors(g,b.id)-ancestors(g,a.id))-(Math.abs(a.ageRangeStart-TARGET_AGE)-Math.abs(b.ageRangeStart-TARGET_AGE))*2);
     if(c[0])q.push(c[0].id);}
-  const m=q.shift();S.placement.queue=[m,...q];}
+  S.placement.queue=q;}
 function placementNext(S,g,pack){const P=S.placement;if(P.done)return null;if(!P.seeded){const keep=P.queue;seedPlacement(S,g,pack);P.queue=[...keep,...P.queue];P.seeded=true;}
-  while(P.queue.length){const id=P.queue.shift();const sub=g.byId[id].subject;if((P.per[sub]||0)>=BUDGET[sub])continue;if(!unknown(S,id))continue;return id;}
+  while(P.queue.length){const id=P.queue.shift();if(!g.byId[id])continue;const sub=g.byId[id].subject;if((P.per[sub]||0)>=budgetOf(sub))continue;if(!unknown(S,id))continue;return id;}
   P.done=true;return null;}
 function placementResult(S,g,id,ok){const P=S.placement;const sub=g.byId[id].subject;P.per[sub]=(P.per[sub]||0)+1;P.asked++;
-  if((P.per[sub]||0)>=BUDGET[sub])return;const nx=ok?probeUp(S,g,id):probeDown(S,g,id);if(nx)P.queue.unshift(nx);}
+  if((P.per[sub]||0)>=budgetOf(sub))return;const nx=ok?probeUp(S,g,id):probeDown(S,g,id);if(nx)P.queue.unshift(nx);}
 // ---------- content ----------
 // fuzzy text matching: case/accents/punctuation/articles ignored, plural~singular, small typos forgiven
 const stem=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>4&&/(ches|shes|sses|xes|oes)$/.test(w)?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
@@ -518,6 +520,7 @@ export function pickFocus(S,g,pack,now,opt={}){const packIds=new Set((pack?.topi
 export function next(S,g,pack,now){
   // a new learner with a placement quest skips the pizza starter (it is a 5th-grade question; the placement finds the level)
   if(!S.firstDone&&pack?.placement)S.firstDone=true;
+  if(!S.firstDone&&!g.byId[PIZZA_ID])S.firstDone=true; // a map without the pizza topic (another taxonomy) has no pizza starter
   if(!S.firstDone){S.firstDone=true;const it={kind:'math',type:'input',q:'Your pizza has 8 slices. You eat 3, your friend eats 2. What fraction is left?',answer:'3/8',
     hint:'Count the slices that are still on the plate: 8 − 3 − 2. Put that number over 8, the total slices.',explain:'8 − 3 − 2 = 3 slices left out of 8, so 3/8 of the pizza is left!',
     vis:{type:'pizza',slices:8,eaten:5},bonus:{q:'Bonus ⭐: write 3/8 as a decimal!',a:'0.375'},first:true,format:'explore',lvl:4};
