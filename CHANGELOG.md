@@ -5,6 +5,11 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+## [0.9.7] - 2026-12-01
+
+### Fixed
+- **A spot-check missed on the first try no longer verifies the skill when the retry is right** ([#139](https://github.com/kentlangley/Jane/issues/139)). The spot-check of an inferred skill now verifies it only when the answer is right on the first try. A first-try miss, whether the retry is right or the answer is revealed, sends the skill back to learning at box 0 and withdraws the guesses built on it, as the docs already said. The retry is still graded and still earns its points, and no medal is awarded. This applies going forward. Nothing stored is rewritten: mastery, medals, points, review boxes, and past verified marks are unchanged. `data/marble/` is unchanged.
+
 ## [0.9.6] - 2026-11-30
 
 ### Fixed

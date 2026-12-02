@@ -562,7 +562,8 @@ export function next(S,g,pack,now){
 // runtime (most overdue first, directly shown before inferred), are graded as normal reviews, and a gate opens once
 // its items are answered (right, learning moment or skipped). Gates never count toward quest progress.
 // Spot-checks: about 1 gate item in 3 (and every gate item when nothing is due) checks a skill that was only inferred
-// and never verified, picked by most dependents, then lowest confidence. Right -> shown directly; miss -> learning,
+// and never verified, picked by most dependents, then lowest confidence. Right on the first try -> shown directly; miss
+// (including a right answer on the retry after a first-try miss) -> learning,
 // and the guesses built on it are withdrawn (failUp). A spot-check never awards a medal.
 // v0.5: at most GATE_DAY_MAX gate items per quest per Pacific day, and a warm-up gate (WARM_ITEMS due reviews) at the
 // first item boundary of each day when the learner resumes a started quest.
@@ -600,10 +601,11 @@ function gateItem(S,g,pack,due,now){if(!pack?.quest||pack.placement||!S.quests?.
   const it=buildItem(S,g,id,'review',null,now);gk.items.push(id);
   return{...it,format:'gate',timed:null,boss:null,bonus:null,spot:unverified(S,id)||undefined,gate:{k:key,n:gk.n+1,of:gk.of,date:pack.date,warm:gk.warm||undefined}};}
 function spotDone(S,g,it,x,now){const rec=S.ts[it.topicId],t=g.byId[it.topicId];if(!rec)return;
-  if(x.r.correct){const box=rec.box0??rec.box;rec.st='mastered';rec.how='direct';rec.verified=now;rec.box=box||0;rec.due=now+BOXES[rec.box]*DAY;delete rec.box0;
+  const ok=!!x.r.correct&&!it.tries; // only a first-try right answer verifies; a right retry after a miss (or a revealed answer) is a miss (v0.9.7)
+  if(ok){const box=rec.box0??rec.box;rec.st='mastered';rec.how='direct';rec.verified=now;rec.box=box||0;rec.due=now+BOXES[rec.box]*DAY;delete rec.box0;
     x.ev.push({event:'verified',topicId:it.topicId,topic:t.name,subject:t.subject});}
   else{rec.st='learning';rec.how='direct';rec.box=0;delete rec.box0;const n=failUp(S,g,it.topicId);x.ev.push({event:'spotMiss',topicId:it.topicId,topic:t.name,subject:t.subject,withdrawn:n});}
-  x.r.spot={verified:!!x.r.correct};}
+  x.r.spot={verified:ok};}
 // v0.9: a pack item marked "review": true with a "skill" (a mastered topic other than its stage's) is a review of that
 // skill: a first-try right on a due (or due within a day) skill moves its Leitner box up; a miss brings it due tomorrow.
 // Only the review schedule moves: no mastery, medal or points change (the stage topic is graded as before).
