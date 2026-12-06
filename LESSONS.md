@@ -121,7 +121,7 @@ A quest is **current** once started and until finished, and there is only **one*
   pack is waiting, and finished quests below. No counter, no switching.
 - A quest pack published while the current quest is unfinished is **queued**: no "New quest!" reveal, it isn't listed,
   and the app refuses to start it. When the current quest is finished, the **newest** waiting pack becomes the new
-  quest (older unstarted packs are skipped; they were never started, so nothing is lost).
+  quest (older unstarted packs are skipped, and so is any unstarted pack dated before the newest quest the learner has started or finished; they were never started, so nothing is lost).
 - `export-progress.mjs` reports `quests`: `current` (progress, `reachedStages`, `lockedStages`, `refreshableStages`,
   `remainingStages`), `queued`, and `nextStep`: **`REFRESH: …`** while a quest is in progress, **`NEW QUEST: …`** when
   none is.

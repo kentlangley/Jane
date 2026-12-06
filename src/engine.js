@@ -773,7 +773,10 @@ export const questLocked=(S,pack)=>!!(pack?.quest&&S.quests?.[pack.date]?.done);
 // unstarted quest pack (a "New quest!"). Other unfinished quest packs are queued: hidden, no alert, can't be started.
 // Older unstarted packs are superseded once a newer one is current. packs: {date: pack} for dates <= today.
 export function questLineup(S,packs,today){const Q=S?.quests||{},ds=Object.keys(packs||{}).filter(d=>packs[d]?.quest&&d<=today).sort();
-  const active=ds.filter(d=>Q[d]?.started&&!Q[d]?.done),fresh=ds.filter(d=>!Q[d]?.started&&!Q[d]?.done);
+  // an unstarted pack dated before the newest quest the learner has started or finished is stale (superseded), so it
+  // never comes back as the new quest once the newer ones are played (it was skipped; nothing was lost)
+  const newest=ds.filter(d=>Q[d]?.started||Q[d]?.done).pop()||'';
+  const active=ds.filter(d=>Q[d]?.started&&!Q[d]?.done),fresh=ds.filter(d=>!Q[d]?.started&&!Q[d]?.done&&d>newest);
   let current=active.includes(S?.questFocus)?S.questFocus:active[0]||null,newQuest=false;
   if(!current&&fresh.length){current=fresh[fresh.length-1];newQuest=true;}
   const queued=ds.filter(d=>d!==current&&!Q[d]?.done&&(active.includes(d)||(!newQuest&&fresh.includes(d))));

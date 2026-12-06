@@ -5,6 +5,9 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+### Fixed
+- **An old, never-played quest no longer comes back as the new quest.** Once the newest quests were played, any older unstarted pack (for example a pack that a later quest replaced) was the only "waiting" pack left, so it became the new quest. A pack dated before the newest quest the learner has started or finished is now treated as superseded and skipped, as `LESSONS.md` already said. Nothing stored is rewritten: mastery, medals, points, and review boxes are unchanged. `data/marble/` is unchanged.
+
 ## [0.9.7] - 2026-12-01
 
 ### Fixed

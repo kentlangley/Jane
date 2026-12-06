@@ -21,6 +21,15 @@ test('lineup: a pack dated after today and non-quest packs are ignored',()=>{
   const ps={...packs('2026-01-01','2026-01-05'),'2026-01-02':{date:'2026-01-02',topics:[]}};
   const L=E.questLineup({quests:{}},ps,'2026-01-02');assert.equal(L.current,'2026-01-01');assert.equal(L.newQuest,true);});
 
+test('lineup: an unstarted pack older than the newest started or finished quest is stale and never becomes the new quest',()=>{
+  const S={quests:{'2026-01-03':{started:1,done:2}}};
+  const L=E.questLineup(S,packs('2026-01-01','2026-01-02','2026-01-03'),'2026-01-03');
+  assert.equal(L.current,null);assert.equal(L.newQuest,false);assert.deepEqual(L.queued,[]);assert.deepEqual(L.finished,['2026-01-03']);
+  const L2=E.questLineup(S,packs('2026-01-01','2026-01-03','2026-01-04'),'2026-01-04');
+  assert.equal(L2.current,'2026-01-04');assert.equal(L2.newQuest,true);assert.deepEqual(L2.queued,[]);
+  const L3=E.questLineup({quests:{'2026-01-03':{started:1}}},packs('2026-01-01','2026-01-03','2026-01-04'),'2026-01-04');
+  assert.equal(L3.current,'2026-01-03');assert.deepEqual(L3.queued,['2026-01-04']);});
+
 // ---- end to end on the standalone Node server ----
 const DATA=tmpDir('jane-1q-');const ptd=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date(ms));
 const today=ptd(Date.now()),yday=ptd(Date.now()-864e5);let srv,B;
