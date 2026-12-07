@@ -69,8 +69,11 @@ spot-check never awards a medal. The export's `unverifiedInferred` counts the in
 An **area** is a Marble domain (12 in Mathematics, 20 in Science, 2 in Geography, and so on). An area is **seen** when it has at least
 1 graded answer (not a self-check) in the exported days, or a topic shown directly with at least 1 correct answer.
 Inferred-only topics don't count. The export's `coverage` lists, per subject, how many areas are seen, and for every
-untouched area (`coverage.untouched`, math and science first) up to 3 ready **starter** topics closest to the target
-age (never more than 2 years below it). Each nightly quest adds one of them (rule 7 below).
+untouched area (`coverage.untouched`, math and science first) up to 3 **starter** topics closest to the target
+age. Ready topics no more than 2 years below the target age come first. If none are ready (the only ready topics in
+that area are below the band), the list falls back to unused topics at or above the review age floor, preferring ones
+whose unmet hard prerequisites are all below that floor, so a quest can open the area at grade level. An area whose
+catalog never reaches the floor lists no starters. Each nightly quest adds one of them (rule 7 below).
 In free Play the app also wanders: ready topics in unseen areas get a small boost (+10, below the +40 for today's
 pack), and "Something different" tries an unseen area first.
 
@@ -208,9 +211,12 @@ below) before you pick themes and topics. Then:
    at most 12) and warns outside 8-12 minutes or under 22 graded questions. Spread them out: deep dives 3-4, stretch
    stages 2-3, boss 3-4, about 4-5 graded per regular stage. Placement quests keep their own, smaller budget (below).
 7. **Visit a new area.** Include at least one stretch stage from `coverage.untouched` in the export (see
-   "Coverage"), rotating subjects with math and science first, using one of the listed `starters`. The publisher
-   prints "new areas: N" and **warns** (never fails) when a quest adds no untouched area while some are left. Skip
-   this in a review quest (the next regular quest picks it back up).
+   "Coverage"), rotating subjects with math and science first, using one of the listed `starters`. When the listed
+   starter is not yet ready, teach enough in that stage to stand without the below-floor prerequisites (the same
+   pattern as a built-in stretch). The publisher prints "new areas: N" and **warns** (never fails) when a quest adds
+   no untouched area while some are left. Do not skip the new-area stage just because the starters are not ready or
+   the only topics in that area start below the target age; use a listed starter, or note that the area has no
+   suitable topic (catalog below the floor). Skip this in a review quest (the next regular quest picks it back up).
 
 ## Learner check-in answers (interest signals)
 The export's `feedback.new` (and `feedback.all`) holds answers from the "Help shape Jane" check-in. Read them before

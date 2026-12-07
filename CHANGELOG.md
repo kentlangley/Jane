@@ -5,6 +5,9 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+### Fixed
+- **Untouched areas now list age-appropriate entry topics when no ready starter is in band.** Coverage starters still prefer ready topics no more than 2 years below the target age. If the only ready topics in an area sit below that band, the export falls back to unused topics at or above the review age floor, preferring ones whose unmet hard prerequisites are all below the floor, so a regular quest can open a new area at grade level. Areas whose catalog never reaches the floor still list no starters. Play scoring is unchanged (the +10 unseen-area bonus still applies only to ready topics). Medals, mastery, and points are unchanged. `data/marble/` is unchanged.
+
 ## [0.9.7] - 2026-12-01
 
 ### Fixed

@@ -56,7 +56,7 @@ The export includes:
   the research file isn't there (the Docker image), the section says `available: false` and the export carries on.
 - **`reviewDue`**: mastered topics whose spaced review is due (the gates serve them, and the oldest overdue ones are also the source for the 8+ review items folded into a regular quest, and for review quests).
 - **`coverage`**: per subject, areas (Marble domains) seen out of total; `coverage.untouched` lists the unseen
-  areas (math and science first) with up to 3 `starters` near the target age.
+  areas (math and science first) with up to 3 `starters` near the target age (ready topics within 2 years of the target age first; otherwise unused topics at or above the review age floor).
 - **`reviewHealth`**: `due`, `overdue` (> 1 day late), `oldestOverdueDays`, `gateItems7d`, `spotChecks7d`,
   `unverifiedInferred`, `reviewsServed7d` (first-try review answers, gates and Play), `gatesOpened7d` (gates and
   warm-ups that served items), `gatesAhead` (stage gates not reached yet in the active quest), `lastPlayed`,
@@ -89,8 +89,9 @@ There is only one quest at a time. The routine reads `quests.nextStep`:
 
 ## 4. Write the pack (rules in LESSONS.md)
 - **Visit a new area.** One stretch stage from `coverage.untouched` (a `starters` topic), rotating subjects with math
-  and science first. The publisher prints "new areas: N" and warns at 0 while untouched areas are left (a warning,
-  not an error). Skip this in a review quest.
+  and science first. If the starter is not yet ready, teach enough in the stage to open the area at grade level.
+  The publisher prints "new areas: N" and warns at 0 while untouched areas are left (a warning, not an error).
+  Do not skip this just because starters are locked or below the target age. Skip this in a review quest.
 - **Teach → guided practice → graded → boss, always.** Every new or shaky skill starts with a `learn` card (idea + one
   worked example), then 1-2 `guided` questions with `steps`, then graded ones. The boss only tests skills taught or
   practised earlier in the quest (`teaches`) or already mastered, and gets a `powerup` recap. The publisher fails a
