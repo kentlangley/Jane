@@ -6,6 +6,7 @@ Dates are Pacific Time.
 ## [Unreleased]
 
 ### Fixed
+- **An old, never-played quest no longer comes back as the new quest.** Once the newest quests were played, any older unstarted pack (for example a pack that a later quest replaced) was the only "waiting" pack left, so it became the new quest. A pack dated before the newest quest the learner has started or finished is now treated as superseded and skipped, as `LESSONS.md` already said. Nothing stored is rewritten: mastery, medals, points, and review boxes are unchanged. `data/marble/` is unchanged.
 - **Untouched areas now list age-appropriate entry topics when no ready starter is in band.** Coverage starters still prefer ready topics no more than 2 years below the target age. If the only ready topics in an area sit below that band, the export falls back to unused topics at or above the review age floor, preferring ones whose unmet hard prerequisites are all below the floor, so a regular quest can open a new area at grade level. Areas whose catalog never reaches the floor still list no starters. Play scoring is unchanged (the +10 unseen-area bonus still applies only to ready topics). Medals, mastery, and points are unchanged. `data/marble/` is unchanged.
 
 ## [0.9.7] - 2026-12-01
