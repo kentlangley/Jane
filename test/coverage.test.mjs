@@ -14,11 +14,24 @@ test('a graded answer in the log marks its area seen; a self-check does not',()=
   const logs=[{topicId:a.id,correct:false,try:1,expected:'x',given:'y'},{topicId:b.id,correct:true,try:1,expected:'(self-check)',given:'yes'},{event:'term',topicId:b.id}];
   const c=coverage(E.blank(),g,logs,{age:10,now});const s=sub(c,'Science');assert.equal(s.seen,1);
   assert.equal(s.domains.find(x=>x.name===a.domain).answered,1);assert.equal(s.domains.find(x=>x.name===b.domain).seen,false);});
-test('each untouched area lists ≤ 3 starters that are ready and not below target age − 2',()=>{const S=E.blank(),age=11;const c=coverage(S,g,[],{age,now});let withStarters=0;
+test('each untouched area lists ≤ 3 starters; ready in-band ones come first, else entry topics at or above the review floor',()=>{const S=E.blank(),age=11,floor=9;const c=coverage(S,g,[],{age,now});let withStarters=0,withFallback=0;
   for(const u of c.untouched){assert.ok(u.starters.length<=3);if(u.starters.length)withStarters++;
-    for(const s of u.starters){assert.ok(s.age>=age-2,s.name);assert.equal(E.stateOf(S,g,s.id,now),'ready');}
-    const ages=u.starters.map(s=>Math.abs(s.age-age));assert.deepEqual(ages,[...ages].sort((x,y)=>x-y),'closest to target age first');}
-  assert.ok(withStarters>=10,String(withStarters));});
+    const ready=u.starters.filter(s=>E.stateOf(S,g,s.id,now)==='ready'&&s.age>=age-2);
+    if(ready.length===u.starters.length&&u.starters.length){
+      for(const s of u.starters){assert.ok(s.age>=age-2,s.name);assert.equal(E.stateOf(S,g,s.id,now),'ready');}
+    }else if(u.starters.length){withFallback++;
+      for(const s of u.starters){assert.ok(s.age>=floor,s.name);assert.ok(['ready','locked'].includes(E.stateOf(S,g,s.id,now)),s.name);}
+    }
+    if(ready.length===u.starters.length&&u.starters.length){const ages=u.starters.map(s=>Math.abs(s.age-age));assert.deepEqual(ages,[...ages].sort((x,y)=>x-y),'closest to target age first');}
+  }
+  assert.ok(withStarters>=10,String(withStarters));assert.ok(withFallback>=1,'expected at least one area to use the floor fallback');});
+test('an area whose only ready topics are below the band gets floor-level entry starters, not an empty list',()=>{const S=E.blank(),age=10.5,c=coverage(S,g,[],{age,now});
+  const u=c.untouched.find(x=>x.subject==='Mathematics'&&x.domain==='Mathematical Thinking');assert.ok(u);assert.ok(u.starters.length>=1&&u.starters.length<=3);
+  for(const s of u.starters){assert.ok(s.age>=9,s.name+' should be at or above the review floor');assert.notEqual(E.stateOf(S,g,s.id,now),'ready');}
+  const uMoney=c.untouched.find(x=>x.subject==='Life Skills'&&x.domain==='Money Models');if(uMoney){assert.ok(uMoney.starters.length>=1);assert.equal(uMoney.starters[0].id,'jane_mmod_profit_per_customer');}
+});
+test('an area whose catalog never reaches the review floor lists no starters',()=>{const S=E.blank(),c=coverage(S,g,[],{age:10.5,now});
+  const u=c.untouched.find(x=>x.subject==='History'&&x.domain==='Family & Community History');assert.ok(u);assert.equal(u.starters.length,0);});
 test('export-progress.mjs --local output includes coverage',()=>{const DATA=tmpDir('jane-cov-');fs.writeFileSync(path.join(DATA,'progress.json'),JSON.stringify(E.blank()));
   const out=execFileSync(process.execPath,['export-progress.mjs','--local'],{cwd:ROOT,env:{...process.env,DATA_DIR:DATA,STORAGE:'file'},encoding:'utf8'});
   const X=JSON.parse(fs.readFileSync(out.match(/wrote (\S+\.json)/)[1],'utf8'));fs.rmSync(DATA,{recursive:true,force:true});
