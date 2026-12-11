@@ -32,3 +32,15 @@ jane_world_andes_regional_kingdoms|Chan Chan was...|The adobe capital of the Chi
 jane_world_inca|The Inca empire was held together in part by...|Roads and way stations|Steam trains|Ocean cables
 jane_world_peru_spanish_conquest|The Spanish defeated the Inca after the empire was already...|Weakened by disease and civil war|Empty of people|Allied with Australia
 jane_world_peru_republic|Peru today is a country where people speak...|Spanish and Quechua too|Only Latin today|Only English today
+jane_sf_new_telescopes|Why do we put some telescopes up in space?|Air blurs and blocks starlight|Space is much closer to stars|Telescopes only work at night
+jane_sf_rockets_that_land|Why do some rockets land instead of falling into the sea?|So they can fly again for less|So they can go in a museum|Because they run out of air
+jane_sf_internet_from_space|How can a dish bring internet to a farm far from any cable?|It sends signals to satellites|It digs a cable under the road|It stores the whole internet
+jane_sf_space_helps_earth|Which job do satellites do for farmers?|Help steer tractors with GPS|Plant seeds from orbit|Make rain fall on the crops
+jane_sf_telescope_discoveries|How can a telescope tell which gases are in a planet's air?|Gases leave marks in its light|Gases make sounds in space|Gases change the planet's size
+jane_sf_reuse_and_launch_cost|A $50 million booster flies 10 times. Hardware cost per flight?|$5 million|$50 million|$500 million
+jane_sf_satellite_constellations|Why does low-orbit internet need thousands of satellites?|Each one quickly crosses the sky|Each one works for only a day|Low orbit is too cold for one
+jane_sf_orbital_data_centers|In space, how does a computer satellite get rid of its heat?|Radiators send it off as glow|Fans blow it into the air|Ocean water cools it down
+jane_sf_space_and_earth_change|After a flood, radar satellites help because they can...|See through the clouds|Stop the rain falling|Pump the water away
+jane_sf_rocket_equation|Δv = vₑ ln(m₀/m_f). If vₑ doubles and masses stay, Δv...|Doubles|Halves|Stays the same
+jane_sf_survey_science_data|A survey flags 1,000 candidates and 2% are real. How many real?|20|2|200
+jane_sf_orbital_compute_tradeoffs|Radiated power goes as T⁴. Double the temperature: power rises...|16 times|2 times|4 times

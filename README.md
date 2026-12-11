@@ -96,6 +96,11 @@ friendly tutor. The name is just a nod to the books: this project has no affilia
   Your Place thread. Topic text stays general. Family-specific framing belongs only in a learner's private packs.
   History stretches rotate: at most two nights on one civilization or region, with geography matched to the setting
   ([LESSONS.md](LESSONS.md) "History rotation").
+- **Space Frontier**, on the Science island. Also Jane's own topics in `data/jane/`. It mixes what is happening in
+  space now with Marble's space and physics topics: new telescopes and what they find, reusable rockets and Starship,
+  internet from satellites, data centers in orbit, and how space tech is changing life on Earth. Three tiers (upper
+  elementary, middle school, high school) each have entry topics with no hard prerequisite, so every learner can start
+  at their level. Fast-changing facts are dated and sourced ([LESSONS.md](LESSONS.md) "Space Frontier").
 - **Nightly lesson packs.** `export-progress.mjs` exports weak spots, strengths, frontier topics and due reviews.
   You (or an AI assistant) write tomorrow's pack following [LESSONS.md](LESSONS.md), then
   `publish-lessons.mjs` validates and publishes it.
@@ -203,7 +208,7 @@ and Docker, set them as environment variables:
 | `test/` | End-to-end smoke test for the Node server (`npm test`) |
 | `data/marble/` | Marble Skill Taxonomy v1 at a pinned upstream commit (`UPSTREAM`), unchanged, with its LICENSE, LICENSE-CONTENT, PROVENANCE.md, CITATION.cff and the offline teaching research |
 | `data/kid-prompts/`, `data/glossary.txt` | Kid-friendly layer derived from the taxonomy |
-| `data/jane/` | Jane's own topics on top of Marble (same schema, `jane_` ids, appended by `build.mjs`; see [its README](data/jane/README.md)), e.g. Life Skills › Money Math, History › Your Place, History › Andes & Peru |
+| `data/jane/` | Jane's own topics on top of Marble (same schema, `jane_` ids, appended by `build.mjs`; see [its README](data/jane/README.md)), e.g. Life Skills › Money Math, History › Your Place, History › Andes & Peru, Science › Space Frontier |
 | `packs/examples/` | A generic example quest. Real nightly packs (`packs/*.json`) are gitignored |
 | `LESSONS.md`, `docs/` | Lesson-pack rules and the nightly workflow |
 | `prototype/` | Early math-only Node prototype (source of the math generators); not the full app |

@@ -66,7 +66,7 @@ counts as shown directly (`verified`). Miss (a right retry after a first-try mis
 spot-check never awards a medal. The export's `unverifiedInferred` counts the inferred skills not checked yet.
 
 ## Coverage (explore new areas)
-An **area** is a Marble domain (12 in Mathematics, 20 in Science, 2 in Geography, and so on). An area is **seen** when it has at least
+An **area** is a Marble domain (12 in Mathematics, 21 in Science, 2 in Geography, and so on). An area is **seen** when it has at least
 1 graded answer (not a self-check) in the exported days, or a topic shown directly with at least 1 correct answer.
 Inferred-only topics don't count. The export's `coverage` lists, per subject, how many areas are seen, and for every
 untouched area (`coverage.untouched`, math and science first) up to 3 **starter** topics closest to the target
@@ -267,6 +267,33 @@ pre-Inca periods taught in Peruvian schools, that can also support a Your Place 
    - Burst 3: Wari and Tiwanaku, then Kingdoms before the Inca (Ayacucho highlands and Lake Titicaca; then Chan Chan on the desert coast and Kuelap in the cloud forest toward the Amazon).
    - Burst 4: The Inca, then Spanish conquest (Cusco and the Andean roads).
    - Later: Independent Peru and its people.
+
+## Space Frontier (current events, every level)
+The Science island has a Jane path, **Space Frontier** (`data/jane/README.md`), that mixes what is happening in space
+right now with Marble's space and physics topics. It has three tiers, so any learner can start at their level:
+
+1. **Pick the tier by the learner's band.** Upper elementary (target age about 9 to 11): New space telescopes, Rockets
+   that land, Internet from satellites, then the capstone Space helps life on Earth. Middle school (about 12 to 14):
+   What new telescopes are finding, Why reusable rockets cut launch costs, Satellite constellations, then Data centers
+   in orbit and the capstone How space tech is changing Earth. High school (15 and up): The rocket equation, Survey
+   telescopes and the data flood, then the capstone Orbital compute and the shared sky. The export's coverage
+   starters already list the right tier first.
+2. **Go deeper inside the tier, not down a tier.** A learner can move up a tier as a stretch, but never needs a lower
+   tier to unlock their own. Use a Marble space or physics topic (How Telescopes Work, Newton's Third Law, Orbital
+   Mechanics, Conduction, convection, and radiation) as a short teach card when it helps.
+3. **Check the facts before you write.** These topics change fast. Before writing a Space Frontier stage, check the
+   latest from a dated, reputable source (NASA, ESA, NOIRLab, SpaceX, the FCC, or major news). Write fast-changing
+   numbers "as of" a month and year. Never invent a number. If you cannot check a fact, teach the concept instead.
+4. **Teach the concept first, the headline second.** Each item should still be true next year: why space telescopes
+   see more, why reuse cuts cost, why low orbit is quick, why heat in a vacuum must be radiated. Use the newest event
+   as the example, not as the answer to memorize.
+5. **Keep the Earth link in every stage.** Each tier ends in a capstone on how space tech changes life on Earth. When
+   a stage is about rockets, telescopes, or satellites, add one item on what it changes on the ground.
+6. **Mark candidates as candidates.** A discovery that is not yet confirmed (for example a possible exomoon) is taught
+   as a candidate, with why confirmation needs more data. A plan that has not flown (for example a planned
+   constellation) is taught as a plan, with its open questions.
+7. **The geography stage still runs.** Tie it to the night's story where it fits (launch sites, ground stations,
+   where satellites help, such as a flood map), as with any quest.
 
 ## Review quests
 When the overdue review backlog is large, write a **review quest** about every 4th quest (then about weekly once the

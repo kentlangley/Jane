@@ -112,6 +112,69 @@ then the kingdoms that came just before the Inca).
 | `jane_world_peru_spanish_conquest` | Spanish conquest in the Andes | 10–12 | hard: The Inca |
 | `jane_world_peru_republic` | Independent Peru and its people | 10–12 | hard: Spanish conquest in the Andes |
 
+## Science › Space Frontier (2026-12-10)
+
+Current space advances, mixed with Marble's space and physics topics: new telescopes and what they find, reusable
+rockets and Starship, internet from satellites, data centers in orbit, and how space tech is changing life on Earth.
+Requested by Kent (issue [#146](https://github.com/kentlangley/Jane/issues/146)). It is built so a learner at any of
+three levels can start at their own level and go deeper.
+
+| Id | Topic | Ages | Prerequisites (hard / soft) |
+|---|---|---|---|
+| `jane_sf_new_telescopes` | New space telescopes (Webb, Roman, Rubin) | 9–11 | soft: How Telescopes Work, The Vast Scale of Space |
+| `jane_sf_rockets_that_land` | Rockets that land and fly again | 9–11 | soft: Gravity Pulls Things Down, Space Exploration Milestones, Balanced & Unbalanced Forces |
+| `jane_sf_internet_from_space` | Internet from satellites | 10–12 | soft: Sending data between devices, How the internet sends data |
+| `jane_sf_space_helps_earth` | Space helps life on Earth (upper elementary capstone) | 9–11 | hard: Internet from satellites; soft: Rockets that land, Weather Forecasting |
+| `jane_sf_telescope_discoveries` | What new telescopes are finding | 12–14 | soft: Observing with Light Waves, Finding Exoplanets, The Electromagnetic Spectrum, New space telescopes |
+| `jane_sf_reuse_and_launch_cost` | Why reusable rockets cut launch costs | 12–14 | soft: Newton's Third Law, Newton's First & Second Laws, Rockets that land |
+| `jane_sf_satellite_constellations` | Satellite constellations and low orbit | 12–14 | soft: Orbital Mechanics, Computer networks, Internet from satellites |
+| `jane_sf_orbital_data_centers` | Data centers in orbit | 12–14 | hard: Satellite constellations; soft: Conduction, convection, and radiation, Why reusable rockets cut launch costs |
+| `jane_sf_space_and_earth_change` | How space tech is changing Earth (middle school capstone) | 12–14 | hard: Why reusable rockets cut launch costs; soft: Satellite constellations, Space helps life on Earth |
+| `jane_sf_rocket_equation` | The rocket equation and the economics of reuse | 15–18 | soft: Newton's Third Law, Universal Gravitation, Why reusable rockets cut launch costs |
+| `jane_sf_survey_science_data` | Survey telescopes and the data flood | 15–18 | soft: Galaxies and the universe, Finding Exoplanets, What new telescopes are finding |
+| `jane_sf_orbital_compute_tradeoffs` | Orbital compute and the shared sky (high school capstone) | 15–18 | hard: The rocket equation; soft: Data centers in orbit, Conduction, convection, and radiation |
+
+**Entry points.** Every tier has entry topics with no hard prerequisite, so they are *ready* for a new learner and show
+up as in-band coverage starters: upper elementary (target age about 10 to 11) gets Internet from satellites, New
+space telescopes, and Rockets that land; middle school (about 13 to 14) gets the three 12–14 entry topics; high school
+(about 16 to 17) gets the two 15–18 entry topics. `test/space-frontier.test.mjs` checks this at ages 10.5, 13.5 and
+16.5. Marble topics are soft prerequisites only, and no hard edge crosses a tier, so nobody is locked out for lack of
+a Marble space topic. Soft "within the path" edges point to the gentler topic one tier down.
+
+**Ages 15–18.** Marble tops out at 13 in Science, so the high school tier is the first Science content at 15 and up.
+That raises the Science taxonomy ceiling (`subjectCeiling`) from 13 to 15. Effects: the working-level report measures
+Science up to 15, so Science shown at 13 is no longer marked "at the top of Jane's topics"; a placement pack flags
+Science as beyond the map only for a pass at band 14 or higher; and the built-in free-play diagnostic for a learner
+aged 14 or older draws its Science item from a window that now reaches this tier (13–15 at age 14, 14–15 at 15 and
+up). Quests, review, medals, mastery, and points are not affected, and learners under 14 see no change in placement.
+
+**Keeping it current.** Topic text teaches concepts that stay true and dates fast-changing facts ("as of 2026",
+"in November 2026"). Every dated or fast-changing number in the text comes from the sources below; textbook physics (geostationary height, the speed needed for orbit) is standard. Quests check for newer facts before using
+them (LESSONS.md "Space Frontier").
+
+`standards` are empty: no curriculum code was checked against official text for these topics yet.
+
+Sources (checked 2026-12-10):
+
+- NASA, "NASA's Dark Universe-Seeking Nancy Grace Roman Space Telescope Launches," 2026-08-30 (launch on Falcon Heavy, Wide Field Instrument 300 megapixels, about 1,000 times faster survey than Hubble, 1.4 TB a day, first images by early 2027). https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/
+- ESA Roman page (field of view more than 100 times Hubble's infrared camera, science operations expected January 2027). https://www.cosmos.esa.int/web/roman/home
+- NASA, "NASA's Webb Discovers Hidden Planet in Famous Star System" (Beta Pictoris d, 2026). https://science.nasa.gov/missions/webb/nasas-webb-discovers-hidden-planet-in-famous-star-system/
+- NASA, "NASA's Webb Reveals Black Hole That Formed Before Its Galaxy," 2026-05-27. https://science.nasa.gov/missions/webb/nasas-webb-reveals-black-hole-that-formed-before-its-galaxy/
+- Phys.org, "Webb survey spots unexpected flares on young worlds and three possible moons," 2026-12 (candidates, not confirmed). https://phys.org/news/2026-12-webb-survey-unexpected-flares-young.html
+- NOIRLab, "Early Data from NSF–DOE Vera C. Rubin Observatory Reveals Over 11,000 New Asteroids." https://noirlab.edu/public/news/noirlab2608/
+- SpaceX, Starship Flight 15 (2026-11-13 to 11-14: Ship reached orbit, deployed 26 Starlink V3 satellites, first tower catch of the upper stage). https://www.spacex.com/launches/starship-flight-15/
+- Space.com, "SpaceX catches Starship upper stage for 1st time ever," 2026-11-14 (booster caught on three earlier flights). https://www.space.com/space-exploration/launches-spacecraft/spacex-chopsticks-catch-starship-upper-stage-flight-14
+- Space.com, "SpaceX sets rocket-reuse record on 100th Falcon 9 launch of the year" (B1067, 37 flights, 2026-08-25). https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-record-37th-booster-flight-100-falcon-9-launches
+- SpaceX, Third Quarter 2026 results (13.6 million Starlink consumer subscribers, 174 countries, 11.1K satellites in orbit, as of 2026-09-30). https://s21.q4cdn.com/184289198/files/content_files/SpaceX-Reports-Third-Quarter-2026-Results.pdf
+- KeepTrack, SpaceX brief, 2026-12-10 (11,171 Starlink satellites in orbit, 11,156 working). https://keeptrack.space/x-report/spacex-brief-2026-12-10
+- SpaceX, Starmind / AI1 (AI satellites in sun-synchronous orbit, 250 kW peak and 175 kW average compute, 75 kW per ton, laser links to Starlink). https://www.spacex.com/spacexai/starmind
+- Astronomy.com, "FCC approves SpaceX's million-satellite data center," 2026-12-07 (FCC approval 2026-11-25; first satellite by 2033, 10% by 2035, 50% by 2038, full million by 2040; orbits above 600 km held back pending a debris plan). https://www.astronomy.com/science/fcc-approves-spacexs-million-satellite-data-center/
+- CNBC, "Nvidia-backed Starcloud trains first AI model in space," 2025-12-10 (Starcloud-1, launched November 2025 with an NVIDIA H100). https://www.cnbc.com/2025/12/10/nvidia-backed-starcloud-trains-first-ai-model-in-space-orbital-data-centers.html
+- Fierce Network, "Space data centers: Starcloud, SpaceX and Project Suncatcher explained" (Google's Project Suncatcher). https://www.fierce-network.com/cloud/space-data-centers-starcloud-spacex-and-project-suncatcher-explained
+- arXiv 2604.27197, "Orbital Data Centers: Spacecraft Constraints and Economic Viability," 2026-04-29. https://arxiv.org/html/2604.27197
+- NASA, "NISAR Reveals Major Flooding in Mozambique" (2026) and ISRO NISAR soil-moisture products (2026). https://science.nasa.gov/svs/nisar-reveals-major-flooding-in-mozambique/ , https://new1.isro.gov.in/ISRO_EN/NisarData_soil_moisture_products.html
+- GPS.gov / RTI, "Economic Benefits of the Global Positioning System (GPS)" (precision agriculture benefits). https://www.gps.gov/sites/default/files/2025-07/gps_finalreport618.pdf
+
 ## Standards
 
 `standards` codes on the Money Math and Money Models topics (2026-11-01) and on the Your Place

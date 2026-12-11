@@ -1,7 +1,7 @@
 {
   "about": "Jane's own topics: added by this project, not part of the Marble Skill Taxonomy. Same schema as data/marble/topics.json. Ids start with jane_ (never mt_) so they can never collide with Marble ids, and they live outside data/marble/ so a Marble data refresh never touches them. build.mjs appends them after the Marble topics in public/tax.json. centrality is hand-set (Marble computes its own; the app does not use it). See data/jane/README.md.",
   "version": 1,
-  "topicCount": 34,
+  "topicCount": 46,
   "topics": [
     {
       "id": "jane_mm_compound_growth",
@@ -713,6 +713,222 @@
         "Explain one reason people have moved from Peru to other countries"
       ],
       "assessmentPrompt": "If {{name}} is asked what Peru is today, could they say it is an independent country of many peoples and languages, and give one reason people have moved from Peru to other places?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_new_telescopes",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "New space telescopes",
+      "description": "Why some telescopes go to space (above the air that blurs and blocks light) and how new ones split the work: the James Webb Space Telescope (launched 2021) zooms deep in infrared light; NASA's Nancy Grace Roman Space Telescope (launched August 2026) takes wide pictures of huge patches of sky, more than 100 times wider than Hubble's infrared camera; and the Vera C. Rubin Observatory, on a mountain in Chile, photographs the whole southern sky again and again to catch things that move or change. Some telescopes look deep, some look wide.",
+      "ageRangeStart": 9,
+      "ageRangeEnd": 11,
+      "centrality": 0.01,
+      "evidence": [
+        "Explain why a telescope above the air sees more clearly than one on the ground",
+        "Say one job a deep-looking telescope like Webb does and one job a wide-looking telescope like Roman or Rubin does",
+        "Explain why taking the same picture of the sky many times helps find asteroids and exploding stars"
+      ],
+      "assessmentPrompt": "Could {{name}} explain why we put telescopes like Webb and Roman in space, and how a wide-view telescope's job differs from a deep-view one?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_rockets_that_land",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Rockets that land and fly again",
+      "description": "For most of the space age, rockets were used once and thrown away. SpaceX's Falcon 9 boosters now come back and land, then fly again (as of late 2026, one booster had flown 37 times). Starship, SpaceX's giant rocket, is being built so both parts can be reused: its booster has been caught by the launch tower's arms, and in November 2026 the tower caught the Starship upper stage after it came back from orbit, a first. Reusing a rocket, like reusing an airplane, makes each trip to space cost less, so more things get launched.",
+      "ageRangeStart": 9,
+      "ageRangeEnd": 11,
+      "centrality": 0.01,
+      "evidence": [
+        "Explain why throwing a rocket away after one flight makes launches expensive",
+        "Describe in order how a booster comes back: it flips, fires its engines to slow down, and lands",
+        "Explain how cheaper launches let people send more satellites and telescopes to space"
+      ],
+      "assessmentPrompt": "Could {{name}} explain why landing and reusing a rocket makes going to space cheaper, using an airplane as a comparison?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_internet_from_space",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Internet from satellites",
+      "description": "How a small dish can bring the internet to places far from cables: the dish sends and receives radio signals to satellites passing overhead, and the satellites connect to ground stations that join the rest of the internet. Networks like SpaceX's Starlink use thousands of satellites in low orbit, a few hundred kilometers up (more than 11,000 Starlink satellites were in orbit in late 2026), so signals travel a short way and the connection is quick. Because each low satellite crosses the sky in minutes, the network needs many of them so one is always overhead. This brings internet to farms, ships, planes, remote schools, and places hit by disasters.",
+      "ageRangeStart": 10,
+      "ageRangeEnd": 12,
+      "centrality": 0.01,
+      "evidence": [
+        "Trace the path of a message from a home dish to a satellite, down to a ground station, and onto the internet",
+        "Explain why a satellite closer to Earth gives a quicker connection than one far away",
+        "Explain why a low-orbit network needs many satellites instead of just one"
+      ],
+      "assessmentPrompt": "Could {{name}} explain how a satellite dish on a farm far from any cable connects to the internet, and why the network needs so many satellites?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_space_helps_earth",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Space helps life on Earth",
+      "description": "Satellites help people on the ground every day: weather satellites watch storms form so forecasts can warn people early; GPS satellites tell phones, cars, ships, and farm tractors exactly where they are (tractors use GPS to steer straight rows and use less seed, fuel, and fertilizer); radar satellites can see through clouds and at night, so they can map floods and help rescuers; and internet satellites connect remote places. As launches get cheaper, more of these satellites go up, so space technology changes life on Earth faster and faster.",
+      "ageRangeStart": 9,
+      "ageRangeEnd": 11,
+      "centrality": 0.01,
+      "evidence": [
+        "Name three ways satellites help people on Earth (weather, GPS, mapping, internet)",
+        "Explain how GPS helps a farmer plant and care for crops",
+        "Explain why a radar satellite is useful after a flood when the sky is cloudy"
+      ],
+      "assessmentPrompt": "Could {{name}} name three ways satellites help people on Earth and explain one of them, like how GPS helps a farmer?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_telescope_discoveries",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "What new telescopes are finding",
+      "description": "How astronomers learn from light, using recent results as examples (as of 2026). Webb splits infrared light into a spectrum, and gases such as carbon monoxide, water vapor, and methane leave their fingerprints in it: in 2026 Webb found a hidden giant planet, Beta Pictoris d, from those fingerprints, and found a black hole that seems to have formed before its galaxy. Rubin's first survey data found more than 11,000 new asteroids. Roman, launched in August 2026 with first images expected in early 2027, will map billions of galaxies to study dark energy and find thousands of planets by microlensing, when a star's gravity briefly bends and brightens light from a star behind it. New findings start as candidates and are confirmed by more observations.",
+      "ageRangeStart": 12,
+      "ageRangeEnd": 14,
+      "centrality": 0.01,
+      "evidence": [
+        "Explain how a spectrum shows which gases are in a planet's atmosphere",
+        "Describe one 2026 discovery by Webb or Rubin and what kind of light or data revealed it",
+        "Explain the difference between a candidate and a confirmed discovery, and why confirmation needs more observations"
+      ],
+      "assessmentPrompt": "Could {{name}} explain how a telescope can tell what gases are in a faraway planet's air, and describe one recent discovery?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_reuse_and_launch_cost",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Why reusable rockets cut launch costs",
+      "description": "Why reuse changes the cost of space. A rocket pushes exhaust down and the exhaust pushes the rocket up (Newton's third law); most of a rocket's mass at launch is propellant, but the expensive part is the hardware. If a booster that costs a lot to build flies many times, its build cost is shared across all those flights, so the hardware cost per flight falls (build cost ÷ number of flights, plus refurbishing and propellant). Falcon 9 boosters land and refly routinely, and Starship is designed for full reuse: its booster has been caught by the launch tower, and in November 2026 the tower caught the upper stage after an orbital flight for the first time. Cheaper launches mean more satellites, telescopes, and missions.",
+      "ageRangeStart": 12,
+      "ageRangeEnd": 14,
+      "centrality": 0.01,
+      "evidence": [
+        "Use Newton's third law to explain how a rocket accelerates upward",
+        "Work out the hardware cost per flight for a booster that flies a given number of times",
+        "Explain why landing the upper stage as well as the booster matters for full reuse"
+      ],
+      "assessmentPrompt": "Could {{name}} work out the hardware cost per flight of a $50 million booster that flies 10 times, and explain why reuse makes launches cheaper?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_satellite_constellations",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Satellite constellations and low orbit",
+      "description": "Why internet satellites fly in large, low constellations. A satellite in geostationary orbit, about 36,000 km up, stays over one spot, but radio signals take a noticeable fraction of a second to make the round trip. A satellite a few hundred kilometers up gives a much quicker connection, but it circles Earth in about an hour and a half, so thousands are needed to keep one overhead everywhere (more than 11,000 Starlink satellites were in orbit in late 2026). Satellites pass data to each other with lasers, and some now connect straight to ordinary phones. The trade-offs: crowded orbits, the risk of collisions and debris, satellites that must be steered down to burn up at the end of their lives, and bright streaks across telescope images.",
+      "ageRangeStart": 12,
+      "ageRangeEnd": 14,
+      "centrality": 0.01,
+      "evidence": [
+        "Use distance ÷ speed of light to compare the signal delay for a low satellite and a geostationary one",
+        "Explain why a low-orbit network needs thousands of satellites",
+        "Name one benefit and one problem that large constellations bring"
+      ],
+      "assessmentPrompt": "Could {{name}} explain why low-orbit internet is quicker than internet from a far-away satellite, and why it needs thousands of satellites?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_orbital_data_centers",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Data centers in orbit",
+      "description": "Why companies plan to put computers for artificial intelligence in space (as of 2026, this is early and unproven). Data centers on Earth need huge amounts of electricity and cooling. In a sun-synchronous orbit, solar panels can get sunlight almost all the time, and in the vacuum of space heat cannot be blown away by air, so it must be radiated away by large radiators. Real efforts: Starcloud flew a test satellite with an AI chip in November 2025 and ran AI models on it in orbit; Google announced Project Suncatcher in 2025 to research solar-powered computing satellites; and SpaceX's Starmind plan for AI satellites that send results to Earth by laser through Starlink was approved by the U.S. Federal Communications Commission in November 2026, with up to a million satellites allowed by 2040. Open questions include launch cost, giant solar panels and radiators, space debris, and effects on astronomy.",
+      "ageRangeStart": 12,
+      "ageRangeEnd": 14,
+      "centrality": 0.01,
+      "evidence": [
+        "Explain why AI data centers need so much power and cooling",
+        "Explain why a computer in space must lose its heat by radiation instead of fans or water",
+        "Give one reason for and one concern about putting data centers in orbit"
+      ],
+      "assessmentPrompt": "Could {{name}} explain why some companies want to put AI computers in orbit, how those computers would stay cool, and one concern about the idea?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_space_and_earth_change",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "How space tech is changing Earth",
+      "description": "How a chain of space advances drives change on the ground: cheaper, reusable launches let more satellites go up; more satellites bring new services; and those services change farming, weather warnings, disaster response, travel, and how remote places connect. Examples: GPS-guided farm machinery; radar satellites such as NASA and India's NISAR, which in 2026 mapped floods through clouds and measured soil moisture for farmers; satellite internet on planes, ships, and in remote schools; phones that connect straight to satellites. Every change has trade-offs (crowded orbits, debris, bright satellites in the night sky) and choices about who decides, such as government agencies that license satellites.",
+      "ageRangeStart": 12,
+      "ageRangeEnd": 14,
+      "centrality": 0.01,
+      "evidence": [
+        "Trace a cause-and-effect chain from cheaper launches to a change in daily life on Earth",
+        "Explain how one Earth-observing satellite helps farmers or disaster responders",
+        "Weigh one benefit against one cost of the fast growth in satellites"
+      ],
+      "assessmentPrompt": "Could {{name}} trace how cheaper rockets led to a change in daily life on Earth, and name one trade-off that comes with it?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_rocket_equation",
+      "type": "PROCEDURAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "The rocket equation and the economics of reuse",
+      "description": "The Tsiolkovsky rocket equation, Δv = vₑ · ln(m₀ / m_f): the change in speed a rocket can reach depends on its exhaust speed and on the ratio of its fueled to empty mass, which is why reaching low Earth orbit (roughly 9 to 10 km/s of Δv including losses) needs mostly propellant and usually staging. Then the economics: propellant is cheap compared with hardware, so the cost per flight is about build cost ÷ flights + refurbishment + propellant + operations. Partial reuse (Falcon 9 boosters, one of which had flown 37 times by late 2026) and full reuse (Starship, whose upper stage was first caught by the launch tower after an orbital flight in November 2026) change that sum, and the flight rate decides how fast the savings arrive.",
+      "ageRangeStart": 15,
+      "ageRangeEnd": 18,
+      "centrality": 0.01,
+      "evidence": [
+        "Use Δv = vₑ ln(m₀/m_f) to find the Δv for a given mass ratio and exhaust speed",
+        "Explain why staging and high mass ratios are needed to reach orbit",
+        "Build a simple cost-per-flight model and show how it changes with the number of reuses"
+      ],
+      "assessmentPrompt": "Could {{name}} use the rocket equation to find a rocket's Δv from its mass ratio, and build a cost-per-flight model that shows why reuse matters?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_survey_science_data",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Survey telescopes and the data flood",
+      "description": "How wide surveys turn huge data sets into science. Roman's 300-megapixel infrared camera will scan the sky about a thousand times faster than Hubble and send back about 1.4 terabytes a day; Rubin photographs the southern sky every few nights and flags changes automatically. Surveys measure dark energy through weak gravitational lensing (tiny distortions in the shapes of billions of galaxies) and through distant supernovae, and they find exoplanets by microlensing. Because surveys produce many candidates, scientists use statistics, automated filtering, and machine learning, then confirm with follow-up observations; some 2026 results, such as possible exomoons seen by Webb, were still candidates awaiting confirmation.",
+      "ageRangeStart": 15,
+      "ageRangeEnd": 18,
+      "centrality": 0.01,
+      "evidence": [
+        "Explain how weak lensing and supernovae measure the expansion history of the universe",
+        "Estimate how many real detections to expect from a candidate list and a false-positive rate",
+        "Explain why automated filtering and follow-up observations are both needed in a survey"
+      ],
+      "assessmentPrompt": "Could {{name}} explain how a survey telescope like Roman sorts real discoveries from false alarms in its huge daily data, and how surveys measure dark energy?",
+      "standards": []
+    },
+    {
+      "id": "jane_sf_orbital_compute_tradeoffs",
+      "type": "CONCEPTUAL",
+      "subject": "Science",
+      "domain": "Space Frontier",
+      "name": "Orbital compute and the shared sky",
+      "description": "Weighing a fast-moving idea with physics, economics, and policy. Physics: in orbit, waste heat leaves only by radiation, P = εσAT⁴, so radiator area grows with the computing power; sunlight in a sun-synchronous orbit is nearly constant but solar area and mass still add up. Economics: launch cost per kilogram, satellite lifetime, and chip life decide whether orbital computing can compete with ground data centers; studies in 2026 found it technically possible but not yet cheaper. Policy: in November 2026 the U.S. Federal Communications Commission approved SpaceX's Starmind plan in stages (first satellite by 2033, the full million by 2040) and held back orbits above 600 km, where debris would linger far longer than the roughly decade it takes lower debris to fall. Astronomers, competitors, and dark-sky groups raised concerns. The capstone question: how do rapid advances in space (cheap launch, giant constellations, orbital computing) drive changes on Earth in energy, connectivity, industry, and law, and who should decide?",
+      "ageRangeStart": 15,
+      "ageRangeEnd": 18,
+      "centrality": 0.01,
+      "evidence": [
+        "Use P = εσAT⁴ to estimate the radiator area needed to shed a given power",
+        "Lay out the costs that decide whether orbital computing beats a ground data center",
+        "Argue a position on a space policy question using evidence from more than one side"
+      ],
+      "assessmentPrompt": "Could {{name}} use P = εσAT⁴ to size a radiator for an orbiting computer, and argue, with evidence, whether data centers in orbit are a good idea?",
       "standards": []
     }
   ]

@@ -5,6 +5,9 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+### Added
+- **Space Frontier: a new Jane path on the Science island** ([#146](https://github.com/kentlangley/Jane/issues/146), [#147](https://github.com/kentlangley/Jane/issues/147)). Twelve `jane_sf_` topics mix current space advances with Marble's space and physics topics: new telescopes (Webb, Roman, Rubin) and what they find, reusable rockets and Starship, internet from satellites, data centers in orbit (including SpaceX's Starmind plan), and how space tech is changing life on Earth. Three tiers (ages 9–11, 12–14, 15–18) each have entry topics with no hard prerequisite, so an upper elementary, middle school, or high school learner gets ready coverage starters at their own level. Marble topics are soft prerequisites only. Each tier ends in a "space tech changes Earth" capstone. Fast-changing facts are dated and sourced in `data/jane/README.md`, and LESSONS.md gains a "Space Frontier" rule for keeping quests current. The high school tier raises the Science taxonomy ceiling from 13 to 15 (see `data/jane/README.md` "Ages 15–18"). Medals, mastery, and points are unchanged. `data/marble/` is unchanged.
+
 ## [0.9.8] - 2026-12-08
 
 ### Fixed
