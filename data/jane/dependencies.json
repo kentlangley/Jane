@@ -1,7 +1,7 @@
 {
   "about": "Prerequisite edges for Jane's own topics (data/jane/topics.json), same shape as data/marble/dependencies.json: topicId needs prerequisiteId. topicId is always a jane_ topic; prerequisiteId is a jane_ or Marble mt_ topic. Marble topics never depend on jane_ topics here, so adding Jane topics never locks or re-scores a Marble topic. The app builds both directions (prerequisites and unlocks) from these edges.",
   "version": 1,
-  "edgeCount": 53,
+  "edgeCount": 88,
   "dependencies": [
     {
       "topicId": "jane_mm_compound_growth",
@@ -320,6 +320,216 @@
       "prerequisiteId": "jane_world_peru_spanish_conquest",
       "strength": "hard",
       "reason": "Independence and modern Peru follow the colonial period"
+    },
+    {
+      "topicId": "jane_sf_new_telescopes",
+      "prerequisiteId": "mt_-SZU6cVB_-",
+      "strength": "soft",
+      "reason": "Cross-domain: knowing how lenses and mirrors gather light (How Telescopes Work) helps, but is not required to start"
+    },
+    {
+      "topicId": "jane_sf_new_telescopes",
+      "prerequisiteId": "mt_aulwq39aj8",
+      "strength": "soft",
+      "reason": "Cross-domain: the vast scale of space explains why telescopes need to gather faint light"
+    },
+    {
+      "topicId": "jane_sf_rockets_that_land",
+      "prerequisiteId": "mt_Y2WcY2lOTK",
+      "strength": "soft",
+      "reason": "Cross-domain: gravity pulling things down is why a landing booster must slow itself with its engines"
+    },
+    {
+      "topicId": "jane_sf_rockets_that_land",
+      "prerequisiteId": "mt_H9RAGGiHBL",
+      "strength": "soft",
+      "reason": "Cross-domain: earlier space milestones give the before-and-after of throwaway rockets"
+    },
+    {
+      "topicId": "jane_sf_rockets_that_land",
+      "prerequisiteId": "mt_3WMADSy0mA",
+      "strength": "soft",
+      "reason": "Cross-domain: balanced and unbalanced forces explain a rocket hovering and landing"
+    },
+    {
+      "topicId": "jane_sf_internet_from_space",
+      "prerequisiteId": "mt_YfbfIdljWd",
+      "strength": "soft",
+      "reason": "Cross-domain: sending data between devices is the everyday version of a dish talking to a satellite"
+    },
+    {
+      "topicId": "jane_sf_internet_from_space",
+      "prerequisiteId": "mt_el7qeUK-Cd",
+      "strength": "soft",
+      "reason": "Cross-domain: how the internet sends data shows where the ground station joins the network"
+    },
+    {
+      "topicId": "jane_sf_space_helps_earth",
+      "prerequisiteId": "jane_sf_internet_from_space",
+      "strength": "hard",
+      "reason": "Within the path: knowing what a satellite network does comes before surveying the ways satellites help on Earth"
+    },
+    {
+      "topicId": "jane_sf_space_helps_earth",
+      "prerequisiteId": "jane_sf_rockets_that_land",
+      "strength": "soft",
+      "reason": "Within the path: cheaper launches are why more helpful satellites go up"
+    },
+    {
+      "topicId": "jane_sf_space_helps_earth",
+      "prerequisiteId": "mt_AghN5YcCHX",
+      "strength": "soft",
+      "reason": "Cross-domain: weather forecasting is one of the jobs weather satellites support"
+    },
+    {
+      "topicId": "jane_sf_telescope_discoveries",
+      "prerequisiteId": "mt_rbY77m8_s1",
+      "strength": "soft",
+      "reason": "Cross-domain: observing with light waves is how spectra reveal gases"
+    },
+    {
+      "topicId": "jane_sf_telescope_discoveries",
+      "prerequisiteId": "mt_UjuriPLVgT",
+      "strength": "soft",
+      "reason": "Cross-domain: finding exoplanets introduces the methods new telescopes extend"
+    },
+    {
+      "topicId": "jane_sf_telescope_discoveries",
+      "prerequisiteId": "mt_XSp-S0wter",
+      "strength": "soft",
+      "reason": "Cross-domain: the electromagnetic spectrum explains why Webb and Roman see in infrared"
+    },
+    {
+      "topicId": "jane_sf_telescope_discoveries",
+      "prerequisiteId": "jane_sf_new_telescopes",
+      "strength": "soft",
+      "reason": "Within the path: the upper elementary telescope topic is a gentler first step, not a gate"
+    },
+    {
+      "topicId": "jane_sf_reuse_and_launch_cost",
+      "prerequisiteId": "mt_fbYbe3YSVj",
+      "strength": "soft",
+      "reason": "Cross-domain: Newton's third law is how a rocket accelerates; the topic reteaches it briefly"
+    },
+    {
+      "topicId": "jane_sf_reuse_and_launch_cost",
+      "prerequisiteId": "mt_tXxxCFl32J",
+      "strength": "soft",
+      "reason": "Cross-domain: Newton's first and second laws explain thrust and acceleration"
+    },
+    {
+      "topicId": "jane_sf_reuse_and_launch_cost",
+      "prerequisiteId": "jane_sf_rockets_that_land",
+      "strength": "soft",
+      "reason": "Within the path: the upper elementary reuse topic is a gentler first step, not a gate"
+    },
+    {
+      "topicId": "jane_sf_satellite_constellations",
+      "prerequisiteId": "mt_1nl396BaVa",
+      "strength": "soft",
+      "reason": "Cross-domain: orbital mechanics explains why low satellites circle Earth quickly"
+    },
+    {
+      "topicId": "jane_sf_satellite_constellations",
+      "prerequisiteId": "mt_Hft-0nxZvB",
+      "strength": "soft",
+      "reason": "Cross-domain: computer networks explain how satellites relay data like routers"
+    },
+    {
+      "topicId": "jane_sf_satellite_constellations",
+      "prerequisiteId": "jane_sf_internet_from_space",
+      "strength": "soft",
+      "reason": "Within the path: the upper elementary internet topic is a gentler first step, not a gate"
+    },
+    {
+      "topicId": "jane_sf_orbital_data_centers",
+      "prerequisiteId": "jane_sf_satellite_constellations",
+      "strength": "hard",
+      "reason": "Within the path: orbital data centers send results to Earth through a laser-linked constellation, so constellations come first"
+    },
+    {
+      "topicId": "jane_sf_orbital_data_centers",
+      "prerequisiteId": "mt_ySnOkVIu22",
+      "strength": "soft",
+      "reason": "Cross-domain: conduction, convection, and radiation explain why only radiation works in a vacuum"
+    },
+    {
+      "topicId": "jane_sf_orbital_data_centers",
+      "prerequisiteId": "jane_sf_reuse_and_launch_cost",
+      "strength": "soft",
+      "reason": "Within the path: launch cost decides whether heavy computing satellites make sense"
+    },
+    {
+      "topicId": "jane_sf_space_and_earth_change",
+      "prerequisiteId": "jane_sf_reuse_and_launch_cost",
+      "strength": "hard",
+      "reason": "Within the path: the cause-and-effect chain starts with cheaper, reusable launches"
+    },
+    {
+      "topicId": "jane_sf_space_and_earth_change",
+      "prerequisiteId": "jane_sf_satellite_constellations",
+      "strength": "soft",
+      "reason": "Within the path: constellations are one of the services cheaper launch makes possible"
+    },
+    {
+      "topicId": "jane_sf_space_and_earth_change",
+      "prerequisiteId": "jane_sf_space_helps_earth",
+      "strength": "soft",
+      "reason": "Within the path: the upper elementary capstone is a gentler first look, not a gate"
+    },
+    {
+      "topicId": "jane_sf_rocket_equation",
+      "prerequisiteId": "mt_fbYbe3YSVj",
+      "strength": "soft",
+      "reason": "Cross-domain: Newton's third law underlies the rocket equation"
+    },
+    {
+      "topicId": "jane_sf_rocket_equation",
+      "prerequisiteId": "mt_oLjz18CxDg",
+      "strength": "soft",
+      "reason": "Cross-domain: universal gravitation sets the speed needed for orbit"
+    },
+    {
+      "topicId": "jane_sf_rocket_equation",
+      "prerequisiteId": "jane_sf_reuse_and_launch_cost",
+      "strength": "soft",
+      "reason": "Within the path: the middle school cost topic is a gentler first step, not a gate"
+    },
+    {
+      "topicId": "jane_sf_survey_science_data",
+      "prerequisiteId": "mt_v9uYnIY5-B",
+      "strength": "soft",
+      "reason": "Cross-domain: galaxies and the universe give the setting for dark energy surveys"
+    },
+    {
+      "topicId": "jane_sf_survey_science_data",
+      "prerequisiteId": "mt_UjuriPLVgT",
+      "strength": "soft",
+      "reason": "Cross-domain: exoplanet methods, extended here to microlensing"
+    },
+    {
+      "topicId": "jane_sf_survey_science_data",
+      "prerequisiteId": "jane_sf_telescope_discoveries",
+      "strength": "soft",
+      "reason": "Within the path: the middle school discoveries topic is a gentler first step, not a gate"
+    },
+    {
+      "topicId": "jane_sf_orbital_compute_tradeoffs",
+      "prerequisiteId": "jane_sf_rocket_equation",
+      "strength": "hard",
+      "reason": "Within the path: launch cost per kilogram from the rocket-equation topic is the first input to the orbital-computing trade-off"
+    },
+    {
+      "topicId": "jane_sf_orbital_compute_tradeoffs",
+      "prerequisiteId": "jane_sf_orbital_data_centers",
+      "strength": "soft",
+      "reason": "Within the path: the middle school data-center topic is a gentler first look, not a gate"
+    },
+    {
+      "topicId": "jane_sf_orbital_compute_tradeoffs",
+      "prerequisiteId": "mt_ySnOkVIu22",
+      "strength": "soft",
+      "reason": "Cross-domain: radiation as heat transfer, extended here to the Stefan-Boltzmann law"
     }
   ]
 }
