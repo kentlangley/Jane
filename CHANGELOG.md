@@ -5,6 +5,13 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-12
+
+### Added
+- **The Market catalog lives in data, with limited-time windows** ([#150](https://github.com/kentlangley/Jane/issues/150)). Skins and stickers moved to `data/market/catalog.json` (same ids, prices and looks), checked by `npm run build`. A row may carry `drop` and `until` (Pacific dates or ISO times). Timed cards show a live countdown and "New this week". After `until` an item is gone for good for anyone who does not own it, and the server refuses to sell it ("That one has left the Market."). Owned items stay forever and can always be worn. The original 13 skins, the gold star sticker and the consumables stay permanent.
+- **Prestige skins, stickers and wearable titles** ([#151](https://github.com/kentlangley/Jane/issues/151)). The first limited-time drop runs 2026-12-12 through 2026-12-25 PT: four space skins (2,000 to 5,000), four stickers (150 to 400) and three titles (400 to 800). Titles are worn free in a new slot and show next to the badge.
+- **Market drops without a code release** ([#152](https://github.com/kentlangley/Jane/issues/152)). `publish-market.mjs` publishes limited-time rows to KV `market:drops` after review. Expired ids are retired and can never be re-listed, extended or reused. A bad or missing record leaves the built-in catalog. Rules: `LESSONS.md` "Market drops".
+
 ### Changed
 - **Market prices match a day of play** ([#149](https://github.com/kentlangley/Jane/issues/149), `plans/archive/market-economy.md` Slice 1). Streak Freeze 80 to 500 (about one active day of play), Streak Shield 60 to 150, Jane Whisper 40 to 80, Pick Your Path and Pick a Story Theme 100 to 200 each, Prove-It Ticket 150 to 250. The gold star sticker (25), the 13 skins and the stock caps (5, 3, 2) are unchanged. Ledger rows keep the price paid, so earlier purchases are not rewritten, and balances, owned items, medals and mastery are unchanged.
 
