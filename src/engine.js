@@ -131,25 +131,25 @@ export const MARKET=[
   {id:'theme-lava',kind:'skin',slot:'theme',once:true,price:1500,emoji:'🌋',title:'Lava World',note:'Paints the whole app AND your My World map with lava seas and smoky shores.',look:{sea:['#ffcc80','#e64a19','#3e2723'],grass:['#aed581','#689f38'],bg:['#ff8a65','#e64a19','#3e2723']}},
   // prove-it ticket (slice 4): one harder question on a DUE review now. Right first try = review passed + PROVE_BONUS; a miss
   // = review stays due (≤ 1 day), no refund. Max PROVE_DAY_MAX per Pacific day so it never replaces the review gates.
-  {id:'prove-it',kind:'prove',price:150,emoji:'🎟️',title:'Prove-It Ticket',note:'Answer one HARDER question on a review that is due. Right first try: review cleared + 20 bonus points!',
+  {id:'prove-it',kind:'prove',price:250,emoji:'🎟️',title:'Prove-It Ticket',note:'Answer one HARDER question on a review that is due. Right first try: review cleared + 20 bonus points!',
     check:(S,g,meta,now)=>{const id=String(meta.topicId||'');const e=proveError(S,g,id,now);return e?{error:e}:{meta:{topicId:id}};},
     apply:(S,g,row,now)=>{if(S.current&&!S.current.proveIt)S.proveHold=S.current;S.current=proveItem(S,g,row.meta.topicId,now,row.id);return{proving:{topicId:row.meta.topicId}};}},
   // pick your path (slice 5): choose the NEXT new quest's topic (1 of 2–3 ready frontier topics) or its story theme.
   // Choice, never skipping: the topic still runs teach → practice → graded → boss. One open pick per kind.
-  {id:'pick-path',kind:'path',price:100,emoji:'🧭',title:'Pick Your Path',note:'Choose what your NEXT new quest is about, from 2–3 ready topics.',
+  {id:'pick-path',kind:'path',price:200,emoji:'🧭',title:'Pick Your Path',note:'Choose what your NEXT new quest is about, from 2–3 ready topics.',
     check:(S,g,meta,now)=>{if(S.wallet?.choices?.path&&!S.wallet.choices.path.used)return{error:'You already picked your next quest! 🧭'};
       const id=String(meta.topicId||''),o=pathOffers(S,g,now);if(!o.some(x=>x.topicId===id))return{error:'Pick one of the topics on offer today! 🧭'};return{meta:{topicId:id}};},
     apply:(S,g,row,now)=>{const t=g.byId[row.meta.topicId];S.wallet.choices.path={topicId:t.id,name:t.sn||t.name,subject:t.subject,at:now,pid:row.id};return{choice:S.wallet.choices.path};}},
-  {id:'pick-theme',kind:'theme',price:100,emoji:'🎭',title:'Pick a Story Theme',note:'Choose the story world for your NEXT new quest: pirates, space, dinosaurs and more.',
+  {id:'pick-theme',kind:'theme',price:200,emoji:'🎭',title:'Pick a Story Theme',note:'Choose the story world for your NEXT new quest: pirates, space, dinosaurs and more.',
     check:(S,g,meta)=>{if(S.wallet?.choices?.theme&&!S.wallet.choices.theme.used)return{error:'You already picked a theme for your next quest! 🎭'};
       const th=QUEST_THEMES.find(x=>x.id===meta.theme);return th?{meta:{theme:th.id}}:{error:'Pick a theme! 🎭'};},
     apply:(S,g,row,now)=>{const th=QUEST_THEMES.find(x=>x.id===row.meta.theme);S.wallet.choices.theme={id:th.id,title:th.title,emoji:th.emoji,at:now,pid:row.id};return{choice:S.wallet.choices.theme};}},
-  // cheap extras (slice 6, 25–100). Stock caps keep them from piling up.
-  {id:'hint-token',kind:'extra',price:40,emoji:'💡',title:'Jane Whisper',note:'Tap the 💡 Jane whisper button on a question: she names the sneaky trap (uses 1 token). Never answers for you.',
+  // handy extras (slice 6; repriced in plans/market-economy.md Slice 1 so a freeze costs about one active day). Stock caps keep them from piling up.
+  {id:'hint-token',kind:'extra',price:80,emoji:'💡',title:'Jane Whisper',note:'Tap the 💡 Jane whisper button on a question: she names the sneaky trap (uses 1 token). Never answers for you.',
     check:S=>(S.wallet?.active?.hintToken||0)>=HINT_MAX?{error:`You already have ${HINT_MAX} whispers saved up! 🤫`}:{},apply:S=>{walletOf(S);S.wallet.active.hintToken=(S.wallet.active.hintToken||0)+1;}},
-  {id:'streak-shield',kind:'extra',price:60,emoji:'🛡️',title:'Streak Shield',note:'Your next miss keeps your 🔥 streak alive. (Stars still need 3 right in a row.)',
+  {id:'streak-shield',kind:'extra',price:150,emoji:'🛡️',title:'Streak Shield',note:'Your next miss keeps your 🔥 streak alive. (Stars still need 3 right in a row.)',
     check:S=>(S.wallet?.active?.shield||0)>=SHIELD_MAX?{error:`You already have ${SHIELD_MAX} shields! 🛡️`}:{},apply:S=>{S.wallet.active.shield=(S.wallet.active.shield||0)+1;}},
-  {id:'streak-freeze',kind:'extra',price:80,emoji:'🧊',title:'Streak Freeze',note:'Going on a trip? A freeze saves your 📅 days-played streak for one missed day.',
+  {id:'streak-freeze',kind:'extra',price:500,emoji:'🧊',title:'Streak Freeze',note:'Going on a trip? A freeze saves your 📅 days-played streak for one missed day.',
     check:S=>(S.wallet?.active?.freeze||0)>=FREEZE_MAX?{error:`You already have ${FREEZE_MAX} freezes! 🧊`}:{},apply:S=>{S.wallet.active.freeze=(S.wallet.active.freeze||0)+1;}},
   // chest-only rare skins (mystery-chest prizes kept for kids who already own them; never sold):
   {id:'ship-ghost',kind:'skin',slot:'ship',once:true,chest:true,price:0,emoji:'👻',title:'Ghost Ship',note:'A rare see-through ship from a mystery chest.',look:{sail:'#e0f7fa',hull:'#90a4ae',flag:'#80deea'}},

@@ -68,16 +68,16 @@ test('prove-it: right first try → box +1, new due, normal points + bonus; the 
   assert.equal(S.current.format,'prove');assert.equal(S.current.mode,'review');assert.match(S.current.q,/WHY/);assert.equal(S.current.answer,whyT.ck.y.a);assert.equal(S.proveHold.id,'hold');
   const y=E.submit(S,g,S.current.answer,NOW+5000);assert.equal(y.r.correct,true);assert.equal(y.r.proveIt.passed,true);
   const r=S.ts[whyT.id];assert.equal(r.box,2);assert.equal(r.due,NOW+5000+7*DAY);assert.equal(r.st,'mastered');assert.equal(r.how,'direct');
-  assert.ok(S.points>=p0+E.PROVE_BONUS+10,'normal review points + bonus (earned)');assert.equal(S.wallet.spent,150,'spent stays spent');
+  assert.ok(S.points>=p0+E.PROVE_BONUS+10,'normal review points + bonus (earned)');assert.equal(S.wallet.spent,250,'spent stays spent');
   assert.equal(S.current.id,'hold');assert.equal(S.proveHold,undefined);assert.equal(JSON.stringify(S.medals),medals);
   assert.ok(y.ev.some(e=>e.event==='proveIt'&&e.passed));});
 test('prove-it: wrong → review stays due (≤ now + 1 day), not demoted, no refund',()=>{
   const S=proveSetup();E.buy(S,g,{pid:pid(43),item:'prove-it',meta:{topicId:whyT.id}},NOW);const wrong=S.current.choices.find(c=>c!==S.current.answer);
   const y=E.submit(S,g,wrong,NOW+5000);assert.equal(y.r.done,true);assert.equal(y.r.correct,false);assert.equal(y.r.reveal,whyT.ck.y.a);
-  const r=S.ts[whyT.id];assert.ok(r.due<=NOW+5000+DAY);assert.equal(r.st,'mastered');assert.equal(r.box,1);assert.equal(S.wallet.spent,150);assert.equal(S.current.id,'hold');});
+  const r=S.ts[whyT.id];assert.ok(r.due<=NOW+5000+DAY);assert.equal(r.st,'mastered');assert.equal(r.box,1);assert.equal(S.wallet.spent,250);assert.equal(S.current.id,'hold');});
 test('prove-it: a generator topic gets a question one level up; skip forfeits the ticket',()=>{
   const S=proveSetup();E.buy(S,g,{pid:pid(44),item:'prove-it',meta:{topicId:genT.id}},NOW);assert.equal(S.current.lvl,4);assert.equal(S.current.type,'input');assert.equal(S.current.bonus,null);
-  const k=E.skip(S,g,null,NOW+1);assert.equal(k.r.skipped,true);assert.equal(S.current.id,'hold');assert.equal(S.ts[genT.id].box,1);assert.equal(S.wallet.spent,150);});
+  const k=E.skip(S,g,null,NOW+1);assert.equal(k.r.skipped,true);assert.equal(S.current.id,'hold');assert.equal(S.ts[genT.id].box,1);assert.equal(S.wallet.spent,250);});
 test('prove-it: max 2 per Pacific day, offers list only due provable topics',()=>{
   const S=proveSetup();assert.equal(E.proveOffers(S,g,NOW).due.length,2);
   for(const i of [0,1]){assert.ok(E.buy(S,g,{pid:pid(50+i),item:'prove-it',meta:{topicId:whyT.id}},NOW+i).ok);E.skip(S,g,null,NOW+i);}
@@ -95,15 +95,15 @@ test('pick your path: 2–3 READY topics, one per subject, stable all day; only 
   assert.match(E.buy(S,g,{pid:pid(62),item:'pick-path',meta:{topicId:o[1].topicId}},NOW).error,/already picked/);
   assert.ok(E.buy(S,g,{pid:pid(63),item:'pick-theme',meta:{theme:'pirates'}},NOW).ok);assert.match(E.buy(S,g,{pid:pid(64),item:'pick-theme',meta:{theme:'space'}},NOW).error,/already picked/);
   assert.match(E.buy(rich(500),g,{pid:pid(65),item:'pick-theme',meta:{theme:'nope'}},NOW).error,/Pick a theme/);
-  assert.equal(S.wallet.spent,200);});
+  assert.equal(S.wallet.spent,400);});
 test('pick your path: a later quest pack with "honors" marks it used; "declined" refunds with a new ledger row',()=>{
   const S=rich(1000);const o=E.pathOffers(S,g,NOW);E.buy(S,g,{pid:pid(66),item:'pick-path',meta:{topicId:o[0].topicId}},NOW);E.buy(S,g,{pid:pid(67),item:'pick-theme',meta:{theme:'space'}},NOW);
   const day=E.walletState(S,g,NOW).choices.path.at,d0=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date(day));
   assert.deepEqual(E.honorChoices(S,{[d0]:{date:d0,quest:{},honors:{path:o[0].topicId}}},NOW),[],'a pack from the same day does not count');
   const d1='2099-01-01';const done=E.honorChoices(S,{[d1]:{date:d1,quest:{title:'x'},honors:{path:o[0].topicId,theme:'declined',note:'no space quest fits'}}},NOW+DAY);
   assert.equal(done.length,2);assert.equal(S.wallet.choices.path.used.date,d1);assert.equal(S.wallet.choices.theme.used.declined,true);
-  assert.equal(S.wallet.spent,100,'theme refunded');assert.equal(S.wallet.ledger.length,3);assert.equal(S.wallet.ledger[2].price,-100);assert.equal(S.wallet.ledger[1].price,100,'earlier rows untouched');
-  assert.equal(E.honorChoices(S,{[d1]:{date:d1,quest:{},honors:{theme:'declined'}}},NOW+DAY).length,0,'idempotent');assert.equal(S.wallet.spent,100);
+  assert.equal(S.wallet.spent,200,'theme refunded');assert.equal(S.wallet.ledger.length,3);assert.equal(S.wallet.ledger[2].price,-200);assert.equal(S.wallet.ledger[1].price,200,'earlier rows untouched');
+  assert.equal(E.honorChoices(S,{[d1]:{date:d1,quest:{},honors:{theme:'declined'}}},NOW+DAY).length,0,'idempotent');assert.equal(S.wallet.spent,200);
   assert.ok(E.buy(S,g,{pid:pid(68),item:'pick-path',meta:{topicId:E.pathOffers(S,g,NOW+DAY)[0].topicId}},NOW+DAY).ok,'a new pick after the old one was used');});
 test('publish: "honors" is validated (topic must be a stage, theme from the table); publish:dry still passes',()=>{
   const p=example();p.honors={path:p.topics[0].topicId,theme:'pirates',note:'You picked it!'};assert.equal(validate(p).status,0,validate(p).stderr);
@@ -161,8 +161,31 @@ test('days played: +1 per PT day, a freeze covers exactly one missed day, two mi
   E.playDay(S,D('2026-10-06'));assert.equal(S.days.n,2,'freeze covered 10-05');assert.deepEqual(S.days.frozen,['2026-10-05']);assert.equal(S.wallet.active.freeze,0);
   E.buy(S,g,{pid:pid(75),item:'streak-freeze'},D('2026-10-06'));E.playDay(S,D('2026-10-09'));assert.equal(S.days.n,1,'two missed days, one freeze → reset');assert.equal(S.wallet.active.freeze,1,'freeze kept');
   assert.equal(S.days.best,2);assert.equal(E.dayStreak(S,D('2026-10-12')).n,0);});
-test('extras have stock caps and cost 25–100',()=>{const ex=E.MARKET.filter(d=>d.kind==='extra');assert.equal(ex.length,3);assert.ok(ex.every(d=>d.price>=25&&d.price<=100));
+test('extras have stock caps and the repriced costs',()=>{const ex=E.MARKET.filter(d=>d.kind==='extra');assert.equal(ex.length,3);
+  assert.deepEqual(Object.fromEntries(ex.map(d=>[d.id,d.price])),{'hint-token':80,'streak-shield':150,'streak-freeze':500});
+  assert.deepEqual([E.HINT_MAX,E.SHIELD_MAX,E.FREEZE_MAX],[5,3,2],'stock caps unchanged');
   const S=rich(5000);for(let i=0;i<E.SHIELD_MAX;i++)assert.ok(E.buy(S,g,{pid:pid(80+i),item:'streak-shield'},NOW).ok);assert.match(E.buy(S,g,{pid:pid(89),item:'streak-shield'},NOW).error,/already have/);});
+
+// ---------- market economy Slice 1 (#149): prices match a day of play ----------
+test('repriced Market: freeze 500, shield 150, whisper 80, picks 200, prove-it 250; sticker and skins unchanged',()=>{
+  const P=Object.fromEntries(E.MARKET.map(d=>[d.id,d.price]));
+  assert.equal(P['streak-freeze'],500);assert.equal(P['streak-shield'],150);assert.equal(P['hint-token'],80);
+  assert.equal(P['pick-path'],200);assert.equal(P['pick-theme'],200);assert.equal(P['prove-it'],250);
+  assert.equal(P['test-sticker'],25);
+  const skins=E.MARKET.filter(d=>d.kind==='skin'&&!d.chest);assert.equal(skins.length,13);assert.ok(skins.every(d=>d.price>=300&&d.price<=1500));});
+test('M4: retuning never rewrites history; an older freeze bought at 80 still reads 80',()=>{
+  const S=rich(3000);const before=m0(S);
+  // a ledger row written before the reprice, when a freeze cost 80
+  S.wallet={spent:80,ledger:[{id:pid(90),item:'streak-freeze',kind:'extra',price:80,at:NOW-30*DAY}],owned:{},equipped:{},active:{freeze:1},choices:{},days:{}};
+  const pts=S.points,spent=S.wallet.spent,old=JSON.stringify(S.wallet.ledger[0]);
+  assert.equal(E.marketExport(S,g,NOW).prices['streak-freeze'],500,'current price is the new knob');
+  assert.equal(JSON.stringify(S.wallet.ledger[0]),old,'loading and exporting leave the old row alone');
+  const x=E.buy(S,g,{pid:pid(91),item:'streak-freeze'},NOW);assert.ok(x.ok);assert.equal(x.row.price,500,'new purchase pays the new price');
+  assert.equal(S.wallet.ledger[0].price,80,'older row still reads 80');assert.equal(JSON.stringify(S.wallet.ledger[0]),old);
+  assert.equal(S.wallet.spent,spent+500);assert.equal(S.points,pts,'earned untouched');assert.equal(E.balanceOf(S),pts-spent-500);
+  assert.equal(m0(S),before,'medals and mastery unchanged');
+  // a retry of the old purchase id returns the original row at 80
+  const r=E.buy(S,g,{pid:pid(90),item:'streak-freeze'},NOW);assert.ok(r.already);assert.equal(r.row.price,80);assert.equal(S.wallet.spent,spent+500);});
 
 // ---------- server: routes, purchase log, export ----------
 const DATA=tmpDir('jane-market-');let srv,B;
@@ -195,7 +218,7 @@ test('server: buy a ship skin, equip it, /api/state carries the look; equip with
 test('server: POST /api/market/prove serves the harder question; answering it right clears the review',async()=>{
   const m=(await call('/api/market')).j;assert.ok(m.prove.due.some(d=>d.topicId===whyT.id));
   const a=await call('/api/market/prove',{pid:'srv-pid-5',topicId:whyT.id});assert.equal(a.status,200,JSON.stringify(a.j));assert.equal(a.j.state.item.format,'prove');
-  const r=(await call('/api/answer',{answer:whyT.ck.y.a})).j;assert.equal(r.proveIt.passed,true);assert.equal(r.state.wallet.spent,475);
+  const r=(await call('/api/answer',{answer:whyT.ck.y.a})).j;assert.equal(r.proveIt.passed,true);assert.equal(r.state.wallet.spent,575);
   assert.ok(r.state.points>=1000+20);assert.equal(r.state.wallet.balance,r.state.wallet.earned-r.state.wallet.spent);
   assert.equal((await call('/api/market/prove',{pid:'srv-pid-6',topicId:whyT.id})).status,400,'no longer due');});
 test('server: buy a pick; /api/state shows it; export carries market.choices and the MARKET CHOICE step',async()=>{
