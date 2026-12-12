@@ -1,6 +1,6 @@
 # Market economy rebalance and steady shop drops
 
-Status: in progress. Issues filed 2026-12-12. Updated 2026-12-12 with the limited-time rule. Slice 1 done on branch `market-prices-rebalance`; Slices 2 to 4 not started.
+Status: in progress. Issues filed 2026-12-12. Updated 2026-12-12 with the limited-time rule. Slices 1 and 2 done; Slices 3 and 4 not started.
 **Tracking:** [#149](https://github.com/kentlangley/Jane/issues/149) Slice 1, [#150](https://github.com/kentlangley/Jane/issues/150) Slice 2, [#151](https://github.com/kentlangley/Jane/issues/151) Slice 3, [#152](https://github.com/kentlangley/Jane/issues/152) Slice 4
 
 ## Problem
@@ -68,3 +68,9 @@ Requirement: "there should be a timer on items; if they go away you can't get th
 - Done test: `npm run build && node --test test/market.test.mjs && npm test`. Build OK. Market tests: 29 tests, 29 pass, 0 fail. Full suite: 337 tests, 336 pass, 0 fail, 1 skipped (pre-existing).
 - Not touched: balances, owned items, ledger rows, progress. Not deployed.
 - Next: review of the Slice 1 PR, then Slice 2 (#150).
+
+### Slice 2: The Market catalog lives in data, ready for weekly drops (#150)
+- Status: done 2026-12-12 on branch `market-catalog-data`.
+- Shipped: `data/market/catalog.json` (the gold star sticker, 13 skins and 3 chest-only skins, same ids, prices and looks) and `data/market/README.md`. `src/market-catalog.js` checks rows (`checkRow`, `checkCatalog`), parses windows (`drop` from 00:00 PT, `until` through the end of that PT day, or ISO times with an offset) and formats the countdown. `build.mjs` fails on a bad catalog. The engine builds `MARKET` from the catalog plus the behaviour rows, adds `marketDefs`, `defOf` and `marketWindow`, lists owned rows always, hides rows before `drop` and after `until` for non-owners, and `buy` refuses them ("That one has left the Market.", no charge). A retry of a finished purchase id still returns its original row. `GET /api/market` items carry `limited`, `until`, `endsInMs` and `isNew`. The Market shows a "New this week" section and badge and a live countdown ("Ends in 4d 6h", "Last day").
+- Tests: 6 new market tests (shipped catalog unchanged and untimed, build checks, Pacific dates, drop window and badge, expiry refuses non-owners with no charge, owners keep and wear an expired item, retry after expiry). The build scratch copies in `test/jane-topics.test.mjs` and `test/kid-prompts.test.mjs` now include `src/market-catalog.js`.
+- Done test: `npm run build && node --test test/market.test.mjs && npm test`. Market: 35 tests, 35 pass, 0 fail. Full suite: 343 tests, 342 pass, 0 fail, 1 skipped (pre-existing). `npm run deploy:dry` bundles cleanly.

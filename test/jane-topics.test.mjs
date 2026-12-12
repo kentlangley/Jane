@@ -53,7 +53,7 @@ test('new topics start unmastered and unlock through the normal ready/locked rul
 
 test('adding Jane topics leaves Marble tiers, bosses and campaign state as they were',()=>{
   const d=tmpDir('jane-mm-');
-  try{for(const p of['build.mjs','lib-regions.mjs','lib-jane-topics.mjs','prototype/server.js','vendor/entry.mjs','data'])fs.cpSync(path.join(ROOT,p),path.join(d,p),{recursive:true});
+  try{for(const p of['build.mjs','lib-regions.mjs','lib-jane-topics.mjs','prototype/server.js','vendor/entry.mjs','src/market-catalog.js','data'])fs.cpSync(path.join(ROOT,p),path.join(d,p),{recursive:true});
     for(const p of['src','public'])fs.mkdirSync(path.join(d,p),{recursive:true});fs.symlinkSync(path.join(ROOT,'node_modules'),path.join(d,'node_modules'));
     fs.rmSync(path.join(d,'data/jane'),{recursive:true});fs.rmSync(path.join(d,'data/kid-prompts/b12.txt'));
     const r=spawnSync(process.execPath,['build.mjs'],{cwd:d,encoding:'utf8',env:{...process.env,HIDE_REGIONS:(tax.hidden?.regions||[]).join(',')}});assert.equal(r.status,0,r.stderr);

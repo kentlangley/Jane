@@ -1,6 +1,6 @@
 // Jane's adaptive engine: topic states over the full Marble taxonomy, graph-based placement & inference,
 // Leitner spaced review, lesson packs -> procedural math -> kid MCQs -> kid self-check (never the raw assessmentPrompt).
-import {G,kindFor,parseNum,gcd} from './gen.js';import {solve,scaffold,isStuck,IDEA} from './stuck.js';
+import {G,kindFor,parseNum,gcd} from './gen.js';import {catalogRows,windowOf,NEW_DAYS} from './market-catalog.js';import {solve,scaffold,isStuck,IDEA} from './stuck.js';
 export {isStuck,scaffold};
 const DAY=864e5, BOXES=[1,3,7,21,60];
 // Learner settings (wrangler.toml [vars]: LEARNER_NAME, LEARNER_AGE, LEARNER_GRADE). Kid-facing strings use the
@@ -113,22 +113,6 @@ export function syncFinale(S,g,now=Date.now()){const C=campaignState(S,g);
 // M3 purchases are idempotent by purchase id (pid), one-time items also by item id. M4 prices are knobs in MARKET; a ledger
 // row keeps the price paid, so retuning never rewrites history.
 export const MARKET=[
-  {id:'test-sticker',kind:'sticker',once:true,price:25,emoji:'🌟',title:'Gold star sticker',note:'Shows as a 🌟 sticker chip next to your stars at the top (not a new score).',
-    apply:(S,g,row,now)=>{(S.wallet.stickers??=[]).push({id:row.item,emoji:'🌟',title:'Gold star sticker',at:now});}},
-  // skins (slice 2, the main sink): bought once, owned forever, equip/unequip free. Purely cosmetic looks the client draws.
-  {id:'ship-candy',kind:'skin',slot:'ship',once:true,price:300,emoji:'🍭',title:'Candy Cruiser',note:'Pink sails on the ships sailing your My World map.',look:{sail:'#f48fb1',hull:'#ce93d8',flag:'#ff4081'}},
-  {id:'ship-pirate',kind:'skin',slot:'ship',once:true,price:400,emoji:'🏴‍☠️',title:'Pirate Fleet',note:'Black sails on the ships sailing your My World map. Arrr!',look:{sail:'#263238',hull:'#4e342e',flag:'#fafafa'}},
-  {id:'ship-gold',kind:'skin',slot:'ship',once:true,price:900,emoji:'👑',title:'Golden Galleon',note:'Gold sails on your My World ships — look for the big crowned galleon!',look:{sail:'#ffd54f',hull:'#ff8f00',flag:'#d50000'}},
-  {id:'avatar-fox',kind:'skin',slot:'avatar',once:true,price:300,emoji:'🦊',title:'Clever Fox',note:'Your badge at the top of the screen.',look:{face:'🦊'}},
-  {id:'avatar-ninja',kind:'skin',slot:'avatar',once:true,price:500,emoji:'🥷',title:'Math Ninja',note:'Your badge at the top of the screen.',look:{face:'🥷'}},
-  {id:'avatar-astronaut',kind:'skin',slot:'avatar',once:true,price:500,emoji:'🧑‍🚀',title:'Space Explorer',note:'Your badge at the top of the screen.',look:{face:'🧑‍🚀'}},
-  {id:'avatar-dragon',kind:'skin',slot:'avatar',once:true,price:800,emoji:'🐲',title:'Dragon Rider',note:'Your badge at the top of the screen. Very rare.',look:{face:'🐲'}},
-  {id:'boss-robots',kind:'skin',slot:'boss',once:true,price:600,emoji:'🤖',title:'Robot Bosses',note:'Bosses turn into robots and UFOs. Same fight, same hearts.',look:{set:['🤖','👾','🛸','🦾'],frame:'robots'}},
-  {id:'boss-spooky',kind:'skin',slot:'boss',once:true,price:700,emoji:'👻',title:'Spooky Bosses',note:'Ghosts, pumpkins and bats. Same fight, same hearts.',look:{set:['👻','🎃','🦇','💀'],frame:'spooky'}},
-  {id:'boss-sea',kind:'skin',slot:'boss',once:true,price:1000,emoji:'🦈',title:'Sea Monster Bosses',note:'Sharks and krakens from the deep. Same fight, same hearts.',look:{set:['🦈','🐙','🦑','🐊'],frame:'sea'}},
-  {id:'theme-sunset',kind:'skin',slot:'theme',once:true,price:800,emoji:'🌅',title:'Sunset Sea',note:'Paints the whole app AND your My World map in sunset colors.',look:{sea:['#ffcc80','#ff7043','#6a1b9a'],grass:['#c5e1a5','#7cb342'],bg:['#ffcc80','#ff7043','#6a1b9a']}},
-  {id:'theme-night',kind:'skin',slot:'theme',once:true,price:1200,emoji:'🌙',title:'Starry Night',note:'Paints the whole app AND your My World map midnight blue under the stars.',look:{sea:['#5c6bc0','#1a237e','#0a0e27'],grass:['#81c784','#2e7d32'],bg:['#283593','#1a237e','#0d1338']}},
-  {id:'theme-lava',kind:'skin',slot:'theme',once:true,price:1500,emoji:'🌋',title:'Lava World',note:'Paints the whole app AND your My World map with lava seas and smoky shores.',look:{sea:['#ffcc80','#e64a19','#3e2723'],grass:['#aed581','#689f38'],bg:['#ff8a65','#e64a19','#3e2723']}},
   // prove-it ticket (slice 4): one harder question on a DUE review now. Right first try = review passed + PROVE_BONUS; a miss
   // = review stays due (≤ 1 day), no refund. Max PROVE_DAY_MAX per Pacific day so it never replaces the review gates.
   {id:'prove-it',kind:'prove',price:250,emoji:'🎟️',title:'Prove-It Ticket',note:'Answer one HARDER question on a review that is due. Right first try: review cleared + 20 bonus points!',
@@ -151,11 +135,17 @@ export const MARKET=[
     check:S=>(S.wallet?.active?.shield||0)>=SHIELD_MAX?{error:`You already have ${SHIELD_MAX} shields! 🛡️`}:{},apply:S=>{S.wallet.active.shield=(S.wallet.active.shield||0)+1;}},
   {id:'streak-freeze',kind:'extra',price:500,emoji:'🧊',title:'Streak Freeze',note:'Going on a trip? A freeze saves your 📅 days-played streak for one missed day.',
     check:S=>(S.wallet?.active?.freeze||0)>=FREEZE_MAX?{error:`You already have ${FREEZE_MAX} freezes! 🧊`}:{},apply:S=>{S.wallet.active.freeze=(S.wallet.active.freeze||0)+1;}},
-  // chest-only rare skins (mystery-chest prizes kept for kids who already own them; never sold):
-  {id:'ship-ghost',kind:'skin',slot:'ship',once:true,chest:true,price:0,emoji:'👻',title:'Ghost Ship',note:'A rare see-through ship from a mystery chest.',look:{sail:'#e0f7fa',hull:'#90a4ae',flag:'#80deea'}},
-  {id:'avatar-unicorn',kind:'skin',slot:'avatar',once:true,chest:true,price:0,emoji:'🦄',title:'Rainbow Unicorn',note:'A rare badge from a mystery chest.',look:{face:'🦄'}},
-  {id:'theme-candy',kind:'skin',slot:'theme',once:true,chest:true,price:0,emoji:'🍬',title:'Candy Sea',note:'A rare strawberry-milk Map from a mystery chest.',look:{sea:['#f8bbd0','#f06292','#880e4f'],grass:['#e6ee9c','#9ccc65']}},
 ];
+// cosmetic rows come from data/market/catalog.json (market-catalog.js): stickers and skins first, chest-only skins last
+{const C=catalogRows().map(r=>({...r,once:true,...(r.kind==='sticker'?{apply:stickerApply}:{})}));MARKET.unshift(...C.filter(r=>!r.chest));MARKET.push(...C.filter(r=>r.chest));}
+function stickerApply(S,g,row,now){const d=defOf(row.item);(S.wallet.stickers??=[]).push({id:row.item,emoji:d.emoji,title:d.title,at:now});}
+// every Market definition (built-in rows; published drops are merged in by setDrops)
+let DROPS=[];
+export const marketDefs=()=>DROPS.length?MARKET.concat(DROPS):MARKET;
+export const defOf=id=>marketDefs().find(d=>d.id===id);
+// limited-time window (plans/market-economy.md "Limited-time rule"): hidden before drop, gone for non-owners after until
+const winOf=d=>d._win??=windowOf(d);
+export function marketWindow(d,now){const w=winOf(d);return{from:w.from,to:w.to,notYet:w.from!=null&&now<w.from,gone:w.to!=null&&now>=w.to,isNew:w.from!=null&&now>=w.from&&now-w.from<NEW_DAYS*864e5};}
 export const HINT_MAX=5,SHIELD_MAX=3,FREEZE_MAX=2;
 export const CHEST_PRIZES=[{type:'skin',id:'ship-ghost'},{type:'skin',id:'avatar-unicorn'},{type:'skin',id:'theme-candy'},
   {type:'sticker',id:'st-comet',emoji:'☄️',title:'Comet sticker'},{type:'sticker',id:'st-crown',emoji:'👑',title:'Tiny crown sticker'},{type:'sticker',id:'st-octo',emoji:'🐙',title:'Octopus sticker'},
@@ -171,25 +161,28 @@ export const balanceOf=S=>(S.points||0)-(S.wallet?.spent||0);
 function m0Sig(S){return JSON.stringify([S.points||0,S.medals||[],S.questMedals||[],Object.entries(S.ts||{}).map(([id,r])=>[id,r.st,r.how,r.box,r.due,r.ft]).sort()]);}
 const activeOf=(W,now)=>Object.fromEntries(Object.entries(W?.active||{}).map(([k,v])=>[k,Array.isArray(v)?v.filter(x=>!(x?.until<=now)):v]));
 export function walletState(S,g,now=Date.now()){const W=S.wallet||{};
-  const looks={};for(const [slot,id] of Object.entries(W.equipped||{})){const d=MARKET.find(x=>x.id===id&&x.slot===slot);if(d)looks[slot]={id,emoji:d.emoji,...d.look};}
+  const looks={};for(const [slot,id] of Object.entries(W.equipped||{})){const d=defOf(id);if(d&&d.slot===slot)looks[slot]={id,emoji:d.emoji,...d.look};}
   return{balance:balanceOf(S),earned:S.points||0,spent:W.spent||0,owned:{...(W.owned||{})},equipped:{...(W.equipped||{})},looks,active:activeOf(W,now),choices:{...(W.choices||{})},
     hintTokens:W.active?.hintToken||0,shield:W.active?.shield||0,freeze:W.active?.freeze||0,stickers:W.stickers||[],titles:W.titles||[]};}
 // equip (free): only an owned skin, only in its own slot; item null/'' takes the slot off
 export function equip(S,g,slot,item){if(!SKIN_SLOTS.includes(slot))return{error:'unknown slot'};
   if(!item){if(S.wallet?.equipped?.[slot])delete S.wallet.equipped[slot];return{ok:true,slot,item:null};}
-  const d=MARKET.find(x=>x.id===item);if(!d||d.slot!==slot)return{error:'That does not go there!'};if(!S.wallet?.owned?.[item])return{error:'Buy it first! 🛒'};
+  const d=defOf(item);if(!d||d.slot!==slot)return{error:'That does not go there!'};if(!S.wallet?.owned?.[item])return{error:'Buy it first! 🛒'};
   const sig=m0Sig(S);walletOf(S).equipped[slot]=item;if(m0Sig(S)!==sig)throw new Error('equip must not change points, medals or mastery');return{ok:true,slot,item};}
-const listed=(def,W)=>def.chest?!!W.owned?.[def.id]:!def.chest;
+// owned rows are always listed (theirs forever); chest rows only once owned; timed rows only inside their window
+const listed=(def,W,now)=>{if(W.owned?.[def.id])return true;if(def.chest)return false;const w=marketWindow(def,now);return !w.notYet&&!w.gone;};
 export const hiddenCount=()=>0;
 export function marketItems(S,g,now=Date.now()){const bal=balanceOf(S),W=S.wallet||{};
-  return MARKET.filter(d=>listed(d,W)).map(d=>({id:d.id,kind:d.kind,slot:d.slot,price:d.price,emoji:d.emoji,title:d.title,note:d.note,once:!!d.once,
-    owned:!!W.owned?.[d.id],equipped:!!(d.slot&&W.equipped?.[d.slot]===d.id),affordable:d.price<=bal}));}
+  return marketDefs().filter(d=>listed(d,W,now)).map(d=>{const w=marketWindow(d,now);return{id:d.id,kind:d.kind,slot:d.slot,price:d.price,emoji:d.emoji,title:d.title,note:d.note,once:!!d.once,
+    owned:!!W.owned?.[d.id],equipped:!!(d.slot&&W.equipped?.[d.slot]===d.id),affordable:d.price<=bal,
+    ...(w.to!=null?{limited:true,until:w.to,endsInMs:Math.max(0,w.to-now)}:{}),...(w.isNew?{isNew:true}:{})};});}
 // buy(S,g,{pid,item,meta},now): one ledger row per pid. The client never sends a price.
 export function buy(S,g,{pid,item,meta}={},now=Date.now()){pid=String(pid||'');if(!PID.test(pid))return{error:'bad purchase id'};
   const prev=(S.wallet?.ledger||[]).find(r=>r.id===pid);if(prev)return{ok:true,already:true,row:prev};
-  const def=MARKET.find(d=>d.id===item);if(!def)return{error:'unknown item'};
+  const def=defOf(item);if(!def)return{error:'unknown item'};
   if(def.chest)return{error:'That one only comes out of a mystery chest! 🧰'};
   if(def.once&&S.wallet?.owned?.[def.id])return{ok:true,already:true,owned:true};
+  {const w=marketWindow(def,now);if(w.gone)return{error:'That one has left the Market.',gone:true};if(w.notYet)return{error:'That one is not in the Market yet. 🕰️',notYet:true};}
   const m=def.check?def.check(S,g,meta&&typeof meta==='object'?meta:{},now):{};if(m.error)return{error:m.error};
   const price=def.price,bal=balanceOf(S);if(price>bal)return{error:`Not enough points yet: you need ${price-bal} more ⭐`,need:price-bal};
   const sig=m0Sig(S),W=walletOf(S);
@@ -244,7 +237,7 @@ export function honorChoices(S,packs,now=Date.now()){const C=S.wallet?.choices;i
 // ---------- mystery chests (slice 6) ----------
 function openChest(S,row,now){const W=S.wallet,n=CHEST_PRIZES.length,start=Math.floor(dayHash(row.id+'|'+row.item)*n);let prize=CHEST_PRIZES[start];
   for(let k=0;k<n;k++){const p=CHEST_PRIZES[(start+k)%n];if(p.type==='skin'&&W.owned[p.id])continue;if(p.type!=='skin'&&(W.stickers||[]).concat(W.titles||[]).some(x=>x.id===p.id))continue;prize=p;break;}
-  if(prize.type==='skin'){if(!W.owned[prize.id])W.owned[prize.id]=now;const d=MARKET.find(x=>x.id===prize.id);prize={...prize,emoji:d.emoji,title:d.title,slot:d.slot};}
+  if(prize.type==='skin'){if(!W.owned[prize.id])W.owned[prize.id]=now;const d=defOf(prize.id);prize={...prize,emoji:d.emoji,title:d.title,slot:d.slot};}
   else if(prize.type==='sticker'){(W.stickers??=[]).push({id:prize.id,emoji:prize.emoji,title:prize.title,at:now});}
   else{(W.titles??=[]).push({id:prize.id,title:prize.title,at:now});}
   row.meta={...(row.meta||{}),prize:{type:prize.type,id:prize.id}};return{prize};}
@@ -285,7 +278,7 @@ export function marketExport(S,g,now=Date.now()){const W=S.wallet||{},ws=walletS
   return{balance:ws.balance,earned:ws.earned,spent:ws.spent,spent7d:ledger.filter(r=>r.at>=now-7*DAY).reduce((a,r)=>a+r.price,0),
     earned7d:base!=null?Math.max(0,ws.earned-W.days[base]):null,earnedSince:base??null,ledger:ledger.slice(-30),owned:ws.owned,equipped:ws.equipped,active:ws.active,choices:ws.choices,
     openChoices:Object.fromEntries(Object.entries(ws.choices).filter(([,c])=>c&&!c.used)),hintTokens:ws.hintTokens,shield:ws.shield,freeze:ws.freeze,stickers:ws.stickers,titles:ws.titles,days:dayStreak(S,now),hiddenRows:0,
-    prices:Object.fromEntries(MARKET.map(d=>[d.id,d.price]))};}
+    prices:Object.fromEntries(marketDefs().map(d=>[d.id,d.price]))};}
 // medals: one per directly-mastered topic (not inferred, not self-rated); boss wins are legendary
 export function tierOf(g,id,boss){return boss?'legendary':(g.byId[id]||g.hidden?.[id])?.tier||'bronze';}
 function backfillMedals(S,g){S.medals=[];for(const [id,r] of Object.entries(S.ts))if(r.st==='mastered'&&r.how==='direct'&&(g.byId[id]||g.hidden?.[id]))S.medals.push({id,tier:tierOf(g,id,false),at:r.at||Date.now()});S.medals.sort((a,b)=>a.at-b.at);}

@@ -1,0 +1,22 @@
+{
+  "$comment": "Cosmetic Points Market items (plans/market-economy.md). build.mjs checks this file; see data/market/README.md. Ids never change once shipped.",
+  "items": [
+    {"id":"test-sticker","kind":"sticker","price":25,"emoji":"🌟","title":"Gold star sticker","note":"Shows as a 🌟 sticker chip next to your stars at the top (not a new score)."},
+    {"id":"ship-candy","kind":"skin","slot":"ship","price":300,"emoji":"🍭","title":"Candy Cruiser","note":"Pink sails on the ships sailing your My World map.","look":{"sail":"#f48fb1","hull":"#ce93d8","flag":"#ff4081"}},
+    {"id":"ship-pirate","kind":"skin","slot":"ship","price":400,"emoji":"🏴‍☠️","title":"Pirate Fleet","note":"Black sails on the ships sailing your My World map. Arrr!","look":{"sail":"#263238","hull":"#4e342e","flag":"#fafafa"}},
+    {"id":"ship-gold","kind":"skin","slot":"ship","price":900,"emoji":"👑","title":"Golden Galleon","note":"Gold sails on your My World ships — look for the big crowned galleon!","look":{"sail":"#ffd54f","hull":"#ff8f00","flag":"#d50000"}},
+    {"id":"avatar-fox","kind":"skin","slot":"avatar","price":300,"emoji":"🦊","title":"Clever Fox","note":"Your badge at the top of the screen.","look":{"face":"🦊"}},
+    {"id":"avatar-ninja","kind":"skin","slot":"avatar","price":500,"emoji":"🥷","title":"Math Ninja","note":"Your badge at the top of the screen.","look":{"face":"🥷"}},
+    {"id":"avatar-astronaut","kind":"skin","slot":"avatar","price":500,"emoji":"🧑‍🚀","title":"Space Explorer","note":"Your badge at the top of the screen.","look":{"face":"🧑‍🚀"}},
+    {"id":"avatar-dragon","kind":"skin","slot":"avatar","price":800,"emoji":"🐲","title":"Dragon Rider","note":"Your badge at the top of the screen. Very rare.","look":{"face":"🐲"}},
+    {"id":"boss-robots","kind":"skin","slot":"boss","price":600,"emoji":"🤖","title":"Robot Bosses","note":"Bosses turn into robots and UFOs. Same fight, same hearts.","look":{"set":["🤖","👾","🛸","🦾"],"frame":"robots"}},
+    {"id":"boss-spooky","kind":"skin","slot":"boss","price":700,"emoji":"👻","title":"Spooky Bosses","note":"Ghosts, pumpkins and bats. Same fight, same hearts.","look":{"set":["👻","🎃","🦇","💀"],"frame":"spooky"}},
+    {"id":"boss-sea","kind":"skin","slot":"boss","price":1000,"emoji":"🦈","title":"Sea Monster Bosses","note":"Sharks and krakens from the deep. Same fight, same hearts.","look":{"set":["🦈","🐙","🦑","🐊"],"frame":"sea"}},
+    {"id":"theme-sunset","kind":"skin","slot":"theme","price":800,"emoji":"🌅","title":"Sunset Sea","note":"Paints the whole app AND your My World map in sunset colors.","look":{"sea":["#ffcc80","#ff7043","#6a1b9a"],"grass":["#c5e1a5","#7cb342"],"bg":["#ffcc80","#ff7043","#6a1b9a"]}},
+    {"id":"theme-night","kind":"skin","slot":"theme","price":1200,"emoji":"🌙","title":"Starry Night","note":"Paints the whole app AND your My World map midnight blue under the stars.","look":{"sea":["#5c6bc0","#1a237e","#0a0e27"],"grass":["#81c784","#2e7d32"],"bg":["#283593","#1a237e","#0d1338"]}},
+    {"id":"theme-lava","kind":"skin","slot":"theme","price":1500,"emoji":"🌋","title":"Lava World","note":"Paints the whole app AND your My World map with lava seas and smoky shores.","look":{"sea":["#ffcc80","#e64a19","#3e2723"],"grass":["#aed581","#689f38"],"bg":["#ff8a65","#e64a19","#3e2723"]}},
+    {"id":"ship-ghost","kind":"skin","slot":"ship","price":0,"emoji":"👻","title":"Ghost Ship","note":"A rare see-through ship from a mystery chest.","look":{"sail":"#e0f7fa","hull":"#90a4ae","flag":"#80deea"},"chest":true},
+    {"id":"avatar-unicorn","kind":"skin","slot":"avatar","price":0,"emoji":"🦄","title":"Rainbow Unicorn","note":"A rare badge from a mystery chest.","look":{"face":"🦄"},"chest":true},
+    {"id":"theme-candy","kind":"skin","slot":"theme","price":0,"emoji":"🍬","title":"Candy Sea","note":"A rare strawberry-milk Map from a mystery chest.","look":{"sea":["#f8bbd0","#f06292","#880e4f"],"grass":["#e6ee9c","#9ccc65"]},"chest":true}
+  ]
+}
