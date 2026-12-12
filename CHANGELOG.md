@@ -5,6 +5,9 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+### Changed
+- **Market prices match a day of play** ([#149](https://github.com/kentlangley/Jane/issues/149), `plans/market-economy.md` Slice 1). Streak Freeze 80 to 500 (about one active day of play), Streak Shield 60 to 150, Jane Whisper 40 to 80, Pick Your Path and Pick a Story Theme 100 to 200 each, Prove-It Ticket 150 to 250. The gold star sticker (25), the 13 skins and the stock caps (5, 3, 2) are unchanged. Ledger rows keep the price paid, so earlier purchases are not rewritten, and balances, owned items, medals and mastery are unchanged.
+
 ## [0.9.8] - 2026-12-08
 
 ### Fixed
