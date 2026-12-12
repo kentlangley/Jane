@@ -296,6 +296,7 @@ main[hidden]{display:none!important}
 .mkcard .mkemo{font-size:2.4rem;line-height:1.1}.mkcard .mkprice{font-weight:800;color:#6a1b9a}
 .mkcard button{margin-top:auto;font-size:1rem;padding:6px 12px;min-height:44px}.mkcard button[disabled]{opacity:.55;cursor:not-allowed}
 .mkown{margin-top:auto;font-weight:800;color:#2e7d32}
+.chip.metitle{background:#4a148c;color:#fff;font-weight:800}.mktitles button{font-size:.9rem;padding:4px 10px;margin:2px}
 .mkcard.timed{border-color:#ffb300}.mknew{background:#7c4dff;color:#fff;border-radius:10px;padding:1px 8px;font-size:.8rem;font-weight:800}.mkends{background:#fff3e0;color:#e65100;border-radius:10px;padding:1px 8px;font-size:.85rem;font-weight:800}
 .mkconfirm{position:fixed;inset:0;z-index:57;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadein .2s}
 .mkconfirm .mkbox{background:linear-gradient(160deg,#f3e5f5,#e1bee7);border:4px solid #7c4dff;border-radius:24px;padding:18px;max-width:380px;width:100%;text-align:center;animation:pop .3s}

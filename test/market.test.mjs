@@ -37,8 +37,8 @@ test('day snapshots: one per PT day, capped; export has a market block with earn
   assert.equal(X.ledger.length,1);assert.ok(X.prices['test-sticker']);});
 
 // ---------- slice 2: skins ----------
-test('skins: 4 slots priced 300–1,500, bought once, equip owned-only and free, unequip; looks go out with the wallet',()=>{
-  const skins=E.MARKET.filter(d=>d.kind==='skin'&&!d.chest);assert.deepEqual([...new Set(skins.map(d=>d.slot))].sort(),['avatar','boss','ship','theme']);
+test('permanent skins: 4 slots priced 300 to 1,500, bought once, equip owned-only and free, unequip; looks go out with the wallet',()=>{
+  const skins=E.MARKET.filter(d=>d.kind==='skin'&&!d.chest&&!d.until);assert.deepEqual([...new Set(skins.map(d=>d.slot))].sort(),['avatar','boss','ship','theme']);
   assert.ok(skins.every(d=>d.once&&d.price>=300&&d.price<=1500&&d.look),'skin prices 300–1,500');
   const S=rich(2000);assert.match(E.equip(S,g,'ship','ship-pirate').error,/Buy it first/);
   assert.ok(E.buy(S,g,{pid:pid(20),item:'ship-pirate'},NOW).ok);const spent=S.wallet.spent;
@@ -172,7 +172,7 @@ test('repriced Market: freeze 500, shield 150, whisper 80, picks 200, prove-it 2
   assert.equal(P['streak-freeze'],500);assert.equal(P['streak-shield'],150);assert.equal(P['hint-token'],80);
   assert.equal(P['pick-path'],200);assert.equal(P['pick-theme'],200);assert.equal(P['prove-it'],250);
   assert.equal(P['test-sticker'],25);
-  const skins=E.MARKET.filter(d=>d.kind==='skin'&&!d.chest);assert.equal(skins.length,13);assert.ok(skins.every(d=>d.price>=300&&d.price<=1500));});
+  const skins=E.MARKET.filter(d=>d.kind==='skin'&&!d.chest&&!d.until);assert.equal(skins.length,13);assert.ok(skins.every(d=>d.price>=300&&d.price<=1500));});
 test('M4: retuning never rewrites history; an older freeze bought at 80 still reads 80',()=>{
   const S=rich(3000);const before=m0(S);
   // a ledger row written before the reprice, when a freeze cost 80
@@ -234,6 +234,40 @@ test('limited-time: owners keep it forever; a retry of a finished purchase after
     const it=E.marketItems(S,g,END+30*DAY).find(i=>i.id==='fx-ship');assert.ok(it&&it.owned,'owned item still listed');
     const before=m0(S);assert.ok(E.equip(S,g,'ship','fx-ship').ok);assert.equal(E.walletState(S,g,END+30*DAY).looks.ship.id,'fx-ship');
     assert.ok(E.equip(S,g,'ship',null).ok);assert.ok(E.equip(S,g,'ship','fx-ship').ok);assert.equal(m0(S),before);assert.equal(S.wallet.spent,spent,'wearing is free');});});
+
+
+// ---------- market economy Slice 3 (#151): prestige skins, stickers and wearable titles (limited time) ----------
+const DROP_END=MC.whenMs('2026-12-25',true),DROP_T=MC.whenMs('2026-12-12',false)+3600e3;
+const dropRows=()=>E.marketDefs().filter(d=>d.until);
+test('first drop: prestige skins 2,000 to 5,000, stickers 150 to 400, titles 400 to 800, all timed 12-12 to 12-25 PT',()=>{
+  const D=dropRows();const sk=D.filter(d=>d.kind==='skin'),st=D.filter(d=>d.kind==='sticker'),ti=D.filter(d=>d.kind==='title');
+  assert.ok(sk.length>=3&&st.length>=3&&ti.length>=3);assert.ok(sk.every(d=>d.price>=2000&&d.price<=5000));assert.ok(st.every(d=>d.price>=150&&d.price<=400));assert.ok(ti.every(d=>d.price>=400&&d.price<=800&&d.slot==='title'));
+  assert.ok(D.every(d=>d.drop==='2026-12-12'&&d.until==='2026-12-25'));
+  const skins=E.MARKET.filter(d=>d.kind==='skin'&&!d.chest);assert.ok(skins.every(d=>d.price>=300&&d.price<=5000),'skin price limit raised to 5,000');
+  const items=E.marketItems(rich(0),g,DROP_T);for(const d of D){const it=items.find(i=>i.id===d.id);assert.ok(it&&it.limited&&it.isNew,d.id);assert.equal(MC.endsLabel(it.endsInMs),'Ends in 13d 23h');}});
+test('stickers and titles: bought once, land on the shelf; a second buy is "already"',()=>{
+  const S=rich(5000);assert.ok(E.buy(S,g,{pid:pid(300),item:'st-rocket'},DROP_T).ok);assert.ok(E.buy(S,g,{pid:pid(301),item:'st-rocket'},DROP_T).already);
+  assert.equal(S.wallet.stickers.filter(x=>x.id==='st-rocket').length,1);assert.equal(S.wallet.stickers[0].emoji,'🚀');
+  assert.ok(E.buy(S,g,{pid:pid(302),item:'title-stargazer'},DROP_T).ok);assert.ok(E.buy(S,g,{pid:pid(303),item:'title-stargazer'},DROP_T).already);
+  assert.deepEqual(S.wallet.titles.map(t=>t.id),['title-stargazer']);assert.equal(S.wallet.spent,150+400);});
+test('titles: only an owned title can be worn; wearing is free and changes no points, medals or mastery',()=>{
+  const S=rich(5000);assert.match(E.equip(S,g,'title','title-stargazer').error,/Buy it first/);
+  E.buy(S,g,{pid:pid(310),item:'title-stargazer'},DROP_T);const spent=S.wallet.spent,pts=S.points,before=m0(S);
+  assert.ok(E.equip(S,g,'title','title-stargazer').ok);assert.equal(E.walletState(S,g,DROP_T).looks.title.title,'Stargazer');
+  assert.match(E.equip(S,g,'avatar','title-stargazer').error,/does not go there/);
+  assert.ok(E.equip(S,g,'title',null).ok);assert.equal(E.walletState(S,g,DROP_T).looks.title,undefined);
+  assert.equal(S.wallet.spent,spent);assert.equal(S.points,pts);assert.equal(m0(S),before);
+  S.wallet.titles.push({id:'t-captain',title:'Captain of the Map',at:1});assert.ok(E.equip(S,g,'title','t-captain').ok,'a chest title can be worn');assert.equal(E.walletState(S,g,DROP_T).looks.title.title,'Captain of the Map');});
+test('after 12-25 PT: new skins, stickers and titles are gone for non-owners and refused with no charge',()=>{
+  const S=rich(20000);const ids=['theme-deep-space','st-telescope','title-star-navigator'];
+  for(const [n,id] of ids.entries()){assert.ok(!E.marketItems(S,g,DROP_END).some(i=>i.id===id),id);const x=E.buy(S,g,{pid:pid(320+n),item:id},DROP_END);assert.equal(x.error,'That one has left the Market.');}
+  assert.equal(S.wallet?.spent||0,0);
+  assert.ok(E.marketItems(S,g,DROP_END-60e3).some(i=>i.id==='theme-deep-space'),'still on sale late on 12-25 PT');});
+test('owned limited stickers and titles stay after the drop ends; the title can still be worn and taken off',()=>{
+  const S=rich(5000);E.buy(S,g,{pid:pid(330),item:'st-satellite'},DROP_T);E.buy(S,g,{pid:pid(331),item:'title-time-traveler'},DROP_T);const after=DROP_END+40*DAY;
+  const items=E.marketItems(S,g,after);assert.ok(items.find(i=>i.id==='st-satellite').owned);assert.ok(items.find(i=>i.id==='title-time-traveler').owned);
+  assert.ok(E.walletState(S,g,after).stickers.some(x=>x.id==='st-satellite'));
+  assert.ok(E.equip(S,g,'title','title-time-traveler').ok);assert.equal(E.walletState(S,g,after).looks.title.title,'Time Traveler');assert.ok(E.equip(S,g,'title',null).ok);});
 
 // ---------- server: routes, purchase log, export ----------
 const DATA=tmpDir('jane-market-');let srv,B;

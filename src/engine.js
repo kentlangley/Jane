@@ -137,7 +137,10 @@ export const MARKET=[
     check:S=>(S.wallet?.active?.freeze||0)>=FREEZE_MAX?{error:`You already have ${FREEZE_MAX} freezes! 🧊`}:{},apply:S=>{S.wallet.active.freeze=(S.wallet.active.freeze||0)+1;}},
 ];
 // cosmetic rows come from data/market/catalog.json (market-catalog.js): stickers and skins first, chest-only skins last
-{const C=catalogRows().map(r=>({...r,once:true,...(r.kind==='sticker'?{apply:stickerApply}:{})}));MARKET.unshift(...C.filter(r=>!r.chest));MARKET.push(...C.filter(r=>r.chest));}
+{const C=catalogRows().map(catalogDef);MARKET.unshift(...C.filter(r=>!r.chest));MARKET.push(...C.filter(r=>r.chest));}
+// a catalog row as a Market definition: stickers land on the sticker shelf, titles on the title list (and wear in the "title" slot)
+export function catalogDef(r){return{...r,once:true,...(r.kind==='sticker'?{apply:stickerApply}:r.kind==='title'?{slot:'title',apply:titleApply}:{})};}
+function titleApply(S,g,row,now){const d=defOf(row.item);const T=S.wallet.titles??=[];if(!T.some(t=>t.id===row.item))T.push({id:row.item,title:d.title,at:now});}
 function stickerApply(S,g,row,now){const d=defOf(row.item);(S.wallet.stickers??=[]).push({id:row.item,emoji:d.emoji,title:d.title,at:now});}
 // every Market definition (built-in rows; published drops are merged in by setDrops)
 let DROPS=[];
@@ -152,7 +155,7 @@ export const CHEST_PRIZES=[{type:'skin',id:'ship-ghost'},{type:'skin',id:'avatar
   {type:'title',id:'t-pathfinder',title:'Path Finder'},{type:'title',id:'t-captain',title:'Captain of the Map'},{type:'title',id:'t-wizard',title:'Number Wizard'}];
 export const QUEST_THEMES=[{id:'pirates',emoji:'🏴‍☠️',title:'Pirates'},{id:'space',emoji:'🚀',title:'Outer space'},{id:'dungeon',emoji:'🐉',title:'Dragon dungeon'},
   {id:'jungle',emoji:'🌴',title:'Jungle expedition'},{id:'ocean',emoji:'🌊',title:'Deep ocean'},{id:'dinosaurs',emoji:'🦕',title:'Dinosaur valley'},{id:'detective',emoji:'🕵️',title:'Detective mystery'},{id:'sports',emoji:'⚽',title:'Sports championship'}];
-export const SKIN_SLOTS=['ship','avatar','boss','theme'];
+export const SKIN_SLOTS=['ship','avatar','boss','theme','title'];
 export const WALLET_DAYS=60;
 const PID=/^[A-Za-z0-9_-]{6,64}$/;
 function walletOf(S){const W=S.wallet??={};W.spent??=0;W.ledger??=[];W.owned??={};W.equipped??={};W.active??={};W.choices??={};W.days??={};return W;}
@@ -161,13 +164,14 @@ export const balanceOf=S=>(S.points||0)-(S.wallet?.spent||0);
 function m0Sig(S){return JSON.stringify([S.points||0,S.medals||[],S.questMedals||[],Object.entries(S.ts||{}).map(([id,r])=>[id,r.st,r.how,r.box,r.due,r.ft]).sort()]);}
 const activeOf=(W,now)=>Object.fromEntries(Object.entries(W?.active||{}).map(([k,v])=>[k,Array.isArray(v)?v.filter(x=>!(x?.until<=now)):v]));
 export function walletState(S,g,now=Date.now()){const W=S.wallet||{};
-  const looks={};for(const [slot,id] of Object.entries(W.equipped||{})){const d=defOf(id);if(d&&d.slot===slot)looks[slot]={id,emoji:d.emoji,...d.look};}
+  const looks={};for(const [slot,id] of Object.entries(W.equipped||{})){const d=defOf(id);if(d&&d.slot===slot)looks[slot]={id,emoji:d.emoji,...(slot==='title'?{title:d.title}:d.look)};else if(slot==='title'){const t=(W.titles||[]).find(x=>x.id===id);if(t)looks.title={id,title:t.title};}}
   return{balance:balanceOf(S),earned:S.points||0,spent:W.spent||0,owned:{...(W.owned||{})},equipped:{...(W.equipped||{})},looks,active:activeOf(W,now),choices:{...(W.choices||{})},
     hintTokens:W.active?.hintToken||0,shield:W.active?.shield||0,freeze:W.active?.freeze||0,stickers:W.stickers||[],titles:W.titles||[]};}
 // equip (free): only an owned skin, only in its own slot; item null/'' takes the slot off
 export function equip(S,g,slot,item){if(!SKIN_SLOTS.includes(slot))return{error:'unknown slot'};
   if(!item){if(S.wallet?.equipped?.[slot])delete S.wallet.equipped[slot];return{ok:true,slot,item:null};}
-  const d=defOf(item);if(!d||d.slot!==slot)return{error:'That does not go there!'};if(!S.wallet?.owned?.[item])return{error:'Buy it first! 🛒'};
+  const chestTitle=slot==='title'&&!defOf(item)&&(S.wallet?.titles||[]).some(t=>t.id===item);
+  if(!chestTitle){const d=defOf(item);if(!d||d.slot!==slot)return{error:'That does not go there!'};if(!S.wallet?.owned?.[item])return{error:'Buy it first! 🛒'};}
   const sig=m0Sig(S);walletOf(S).equipped[slot]=item;if(m0Sig(S)!==sig)throw new Error('equip must not change points, medals or mastery');return{ok:true,slot,item};}
 // owned rows are always listed (theirs forever); chest rows only once owned; timed rows only inside their window
 const listed=(def,W,now)=>{if(W.owned?.[def.id])return true;if(def.chest)return false;const w=marketWindow(def,now);return !w.notYet&&!w.gone;};
