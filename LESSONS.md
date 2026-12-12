@@ -453,6 +453,25 @@ before/after counts), then `node migrate-medals.mjs --backup <file>` (needs a fr
 **Legendary policy (default):** legendary medals that were already awarded are always kept as legendary, and their
 topics keep their mastery; everything else is re-scored. `--no-keep-legendary` re-scores legendary medals strictly too.
 
+## Market drops (limited-time items)
+
+New cosmetic items reach the app's 🛒 Market as **drops**: a few skins, stickers or titles with a `drop` date and an `until` date (Pacific). Rules (full list: `data/market/README.md`):
+
+- Every drop item has a timer. Its card shows a countdown ("Ends in 4d 6h", "Last day") and "New this week" for 7 days.
+- After `until` the item is gone for good for anyone who does not own it. Owners keep it forever and can always wear it.
+- No re-runs: an expired id is never re-listed, extended or reused. New drops always use new ids.
+- Cosmetic only: never medals, mastery, points, hearts, gates or stage skips (Market rule M0).
+- Ids never change once published; prices stay in range (skins 300 to 5,000, stickers 25 to 400, titles 400 to 800).
+
+The nightly may **draft** a drop (for example tied to a current path or a recent quest theme) as a JSON file outside git (`packs/` is gitignored) and mention it in the notes. **Publishing is an operator step after review**:
+
+```
+node publish-market.mjs packs/market-drop-YYYY-MM-DD.json --dry-run   # validate against the live record
+node publish-market.mjs packs/market-drop-YYYY-MM-DD.json             # publish (KV key market:drops, shared by every learner)
+```
+
+The publisher rejects a built-in id, a behaviour item, a bad window, a changed id, or any expired id, and writes nothing in that case. It never writes progress. The export's `market` block (`spent7d`, `earned7d`) shows whether a drop is landing (target: roughly 50 to 70% of earned points spent).
+
 ## Market choices (the learner picks the next quest)
 
 In the app's 🛒 Market (plans/archive/points-market.md) the learner can spend points to pick the **next new quest**: one topic from

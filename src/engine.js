@@ -1,6 +1,6 @@
 // Jane's adaptive engine: topic states over the full Marble taxonomy, graph-based placement & inference,
 // Leitner spaced review, lesson packs -> procedural math -> kid MCQs -> kid self-check (never the raw assessmentPrompt).
-import {G,kindFor,parseNum,gcd} from './gen.js';import {catalogRows,windowOf,NEW_DAYS} from './market-catalog.js';import {solve,scaffold,isStuck,IDEA} from './stuck.js';
+import {G,kindFor,parseNum,gcd} from './gen.js';import {catalogRows,windowOf,checkRow,NEW_DAYS} from './market-catalog.js';import {solve,scaffold,isStuck,IDEA} from './stuck.js';
 export {isStuck,scaffold};
 const DAY=864e5, BOXES=[1,3,7,21,60];
 // Learner settings (wrangler.toml [vars]: LEARNER_NAME, LEARNER_AGE, LEARNER_GRADE). Kid-facing strings use the
@@ -128,7 +128,7 @@ export const MARKET=[
     check:(S,g,meta)=>{if(S.wallet?.choices?.theme&&!S.wallet.choices.theme.used)return{error:'You already picked a theme for your next quest! 🎭'};
       const th=QUEST_THEMES.find(x=>x.id===meta.theme);return th?{meta:{theme:th.id}}:{error:'Pick a theme! 🎭'};},
     apply:(S,g,row,now)=>{const th=QUEST_THEMES.find(x=>x.id===row.meta.theme);S.wallet.choices.theme={id:th.id,title:th.title,emoji:th.emoji,at:now,pid:row.id};return{choice:S.wallet.choices.theme};}},
-  // handy extras (slice 6; repriced in plans/market-economy.md Slice 1 so a freeze costs about one active day). Stock caps keep them from piling up.
+  // handy extras (slice 6; repriced in plans/archive/market-economy.md Slice 1 so a freeze costs about one active day). Stock caps keep them from piling up.
   {id:'hint-token',kind:'extra',price:80,emoji:'💡',title:'Jane Whisper',note:'Tap the 💡 Jane whisper button on a question: she names the sneaky trap (uses 1 token). Never answers for you.',
     check:S=>(S.wallet?.active?.hintToken||0)>=HINT_MAX?{error:`You already have ${HINT_MAX} whispers saved up! 🤫`}:{},apply:S=>{walletOf(S);S.wallet.active.hintToken=(S.wallet.active.hintToken||0)+1;}},
   {id:'streak-shield',kind:'extra',price:150,emoji:'🛡️',title:'Streak Shield',note:'Your next miss keeps your 🔥 streak alive. (Stars still need 3 right in a row.)',
@@ -144,9 +144,24 @@ function titleApply(S,g,row,now){const d=defOf(row.item);const T=S.wallet.titles
 function stickerApply(S,g,row,now){const d=defOf(row.item);(S.wallet.stickers??=[]).push({id:row.item,emoji:d.emoji,title:d.title,at:now});}
 // every Market definition (built-in rows; published drops are merged in by setDrops)
 let DROPS=[];
+// Published drops (KV market:drops, written by publish-market.mjs): {v:1, items:[rows], retired:{id: untilMs}}.
+// dropsRecord cleans a raw record and adds every id that has expired (published or built-in) to retired. A bad record
+// is treated as empty, so the built-in catalog always renders.
+export function dropsRecord(raw,builtIn=MARKET,now=Date.now()){const ok=raw&&typeof raw==='object'&&!Array.isArray(raw);
+  const retired={};if(ok&&raw.retired&&typeof raw.retired==='object')for(const [k,v] of Object.entries(raw.retired))if(Number.isFinite(+v))retired[k]=+v;
+  const items=ok&&Array.isArray(raw.items)?raw.items.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'):[];
+  for(const d of [...builtIn,...items]){const w=windowOf(d);if(Number.isFinite(w.to)&&w.to<=now&&retired[d.id]==null)retired[d.id]=w.to;}
+  return{items,retired};}
+// setDrops(raw, now): merge published rows into the Market. Rows that fail checkRow, reuse a built-in id or repeat an id
+// are skipped. No re-runs: a retired id keeps its recorded end, so a later row can never revive or extend it (owners
+// still see and wear it).
+export function setDrops(raw,now=Date.now()){let rec;try{rec=dropsRecord(raw,MARKET,now);}catch{rec={items:[],retired:{}};}const ids=new Set(MARKET.map(d=>d.id)),out=[];
+  for(const r of rec.items){if(ids.has(r.id)||checkRow(r))continue;ids.add(r.id);const d=catalogDef(r),w=windowOf(r),cap=rec.retired[r.id];
+    d._win=cap!=null&&(w.to==null||w.to>cap)?{from:w.from,to:cap}:w;out.push(d);}
+  DROPS=out;return out.length;}
 export const marketDefs=()=>DROPS.length?MARKET.concat(DROPS):MARKET;
 export const defOf=id=>marketDefs().find(d=>d.id===id);
-// limited-time window (plans/market-economy.md "Limited-time rule"): hidden before drop, gone for non-owners after until
+// limited-time window (plans/archive/market-economy.md "Limited-time rule"): hidden before drop, gone for non-owners after until
 const winOf=d=>d._win??=windowOf(d);
 export function marketWindow(d,now){const w=winOf(d);return{from:w.from,to:w.to,notYet:w.from!=null&&now<w.from,gone:w.to!=null&&now>=w.to,isNew:w.from!=null&&now>=w.from&&now-w.from<NEW_DAYS*864e5};}
 export const HINT_MAX=5,SHIELD_MAX=3,FREEZE_MAX=2;

@@ -86,6 +86,7 @@ There is only one quest at a time. The routine reads `quests.nextStep`:
   export lists it in `market.openChoices`, and `quests.nextStep` (or `quests.marketChoice` while a quest runs) names
   it. Honor it on the next **new** quest (never on a refresh) and add `"honors"` to the pack. If no valid quest fits,
   mark it `"declined"`, which refunds the pick. Rules: LESSONS.md "Market choices".
+- **Market drops.** The nightly may draft a limited-time Market drop (new ids, a `drop` and `until` date, cosmetic only) and mention it in the notes; an operator publishes it with `publish-market.mjs` after review. Expired ids never come back. Rules: LESSONS.md "Market drops".
 
 ## 4. Write the pack (rules in LESSONS.md)
 - **Visit a new area.** One stretch stage from `coverage.untouched` (a `starters` topic), rotating subjects with math

@@ -1,6 +1,6 @@
 # Market economy rebalance and steady shop drops
 
-Status: in progress. Issues filed 2026-12-12. Updated 2026-12-12 with the limited-time rule. Slices 1 to 3 done; Slice 4 not started.
+Status: done 2026-12-12. All four slices shipped (#149 to #152); archived to plans/archive/.
 **Tracking:** [#149](https://github.com/kentlangley/Jane/issues/149) Slice 1, [#150](https://github.com/kentlangley/Jane/issues/150) Slice 2, [#151](https://github.com/kentlangley/Jane/issues/151) Slice 3, [#152](https://github.com/kentlangley/Jane/issues/152) Slice 4
 
 ## Problem
@@ -81,3 +81,11 @@ Requirement: "there should be a timer on items; if they go away you can't get th
 - Tests: 5 new market tests (drop prices, windows and countdowns; sticker and title bought once; only owned titles can be worn, free, M0 intact; after 12-25 PT the new items are refused for non-owners with no charge; owned stickers and titles stay and the title still wears). The permanent skin tests now filter out timed rows.
 - Done test: `npm run build && node --test test/market.test.mjs && npm test`, plus a headless Chrome check on a made-up learner (local Node server, temp data). Results below.
 - Results: Market 40 tests, 40 pass, 0 fail. Full suite 348 tests, 347 pass, 0 fail, 1 skipped (pre-existing). Headless Chrome: 20 of 20 checks pass, zero console errors (a local-only favicon 404 is ignored).
+
+### Slice 4: New Market drops can be published without a code release (#152)
+- Status: done 2026-12-12 on branch `market-publish-drops`.
+- Shipped: `publish-market.mjs` (`--dry-run`, `--local`) writes limited-time rows to KV `market:drops` (`{v, items, retired, updated}`), shared by every learner. It rejects built-in or behaviour ids, bad rows, a missing `drop` or `until`, an `until` already past, a changed published id, and any expired id; a rejected drop writes nothing, and it never writes progress. Engine: `dropsRecord` (cleans a raw record and retires every expired id, built-in or published) and `setDrops` (merges valid rows; caps a retired id at its recorded end, so no row can revive or extend it; owners keep it). The Worker reads `market:drops` on each API request; a bad or missing record leaves the built-in catalog. Docs: `LESSONS.md` "Market drops", `docs/NIGHTLY.md` pointer, `data/market/README.md`.
+- Tests: 5 new market tests (merge and fallback for bad records; no re-runs in the app; publisher dry run and rejections; publish, no-op republish, changed id refused, expired id refused with nothing written; server test with a locally published drop, buy once, kept after `until`, malformed record still serves).
+- Done test: `node publish-market.mjs <sample-drop.json> --dry-run --local` and `npm run build && node --test test/market.test.mjs && npm test`. Results below.
+- Results: sample drop dry run OK (1 new item, nothing written). Market 45 tests, 45 pass, 0 fail. Full suite 353 tests, 352 pass, 0 fail, 1 skipped (pre-existing). `npm run deploy:dry` bundles cleanly. Headless Chrome on a made-up learner: 20 of 20 checks pass, zero console errors.
+- Next: release and deploy (not part of the plan).
