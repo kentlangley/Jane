@@ -53,6 +53,8 @@ export default{async fetch(req,env){E.configure(env);const u=new URL(req.url),P=
  if(P==='/api/sandbox'){const on=u.searchParams.get('on')!=='0';return new Response(null,{status:302,headers:{location:'/','set-cookie':`sbx=${on?1:0}; Path=/; SameSite=Lax${on?'; Max-Age=86400':'; Max-Age=0'}`}});}
  if(sbx&&P==='/api/sandbox/reset'&&req.method==='POST'){const b=await req.json().catch(()=>({}));await KV.put(K('progress'),(await KV.get(LK('progress')))||'null');await KV.put(K('debug:clockOffsetDays'),String(+b.offsetDays||0));return J({ok:true,sandbox:true,offsetDays:+b.offsetDays||0});}
  const off=+(await KV.get(K('debug:clockOffsetDays')))||0;const now=Date.now()+off*864e5,today=ptDate(now);
+ // published Market drops (publish-market.mjs, shared by every learner); a bad or missing record leaves the built-in catalog
+ {let d=null;try{d=await KV.get('market:drops','json');}catch{}E.setDrops(d,now);cfg();}
  const raw=await KV.get(K('progress'),'json');const FB=await KV.get(K('feedback'),'json');cfg();let S=E.migrate(raw,g);const migrated=raw&&raw.v!==2;
  const S0=JSON.stringify(S);
  // ---- quests (v0.5): ONE current quest (E.questLineup). A newer quest pack waits hidden until the current one is finished.

@@ -1,5 +1,5 @@
 {
-  "$comment": "Cosmetic Points Market items (plans/market-economy.md). build.mjs checks this file; see data/market/README.md. Ids never change once shipped.",
+  "$comment": "Cosmetic Points Market items (plans/archive/market-economy.md). build.mjs checks this file; see data/market/README.md. Ids never change once shipped.",
   "items": [
     {"id":"test-sticker","kind":"sticker","price":25,"emoji":"🌟","title":"Gold star sticker","note":"Shows as a 🌟 sticker chip next to your stars at the top (not a new score)."},
     {"id":"ship-candy","kind":"skin","slot":"ship","price":300,"emoji":"🍭","title":"Candy Cruiser","note":"Pink sails on the ships sailing your My World map.","look":{"sail":"#f48fb1","hull":"#ce93d8","flag":"#ff4081"}},

@@ -1,6 +1,6 @@
 // Points Market (plans/archive/points-market.md, #74; idea credit: Christopher). Points buy fun, choice and peeks:
 // never mastery or medals. balance = earned − spent; purchases are server-side and idempotent.
-import {test,before,after} from 'node:test';import assert from 'node:assert/strict';import {spawn,execFileSync} from 'node:child_process';
+import {test,before,after} from 'node:test';import assert from 'node:assert/strict';import {spawn,execFileSync,spawnSync} from 'node:child_process';
 import fs from 'node:fs';import path from 'node:path';import net from 'node:net';import {ROOT,tmpDir,loadEngine,validate,example} from './helpers.mjs';
 const {E,g}=await loadEngine();const DAY=864e5,NOW=Date.parse('2026-10-23T19:00:00Z');
 const rich=(pts=1000)=>{const S=E.blank();S.points=pts;S.firstDone=true;return S;};
@@ -269,6 +269,47 @@ test('owned limited stickers and titles stay after the drop ends; the title can 
   assert.ok(E.walletState(S,g,after).stickers.some(x=>x.id==='st-satellite'));
   assert.ok(E.equip(S,g,'title','title-time-traveler').ok);assert.equal(E.walletState(S,g,after).looks.title.title,'Time Traveler');assert.ok(E.equip(S,g,'title',null).ok);});
 
+
+// ---------- market economy Slice 4 (#152): published drops, no re-runs ----------
+const pubRow=(o)=>({id:'pub-comet',kind:'sticker',price:200,emoji:'☄️',title:'Comet drop sticker',note:'Limited time.',drop:'2026-11-01',until:'2026-11-14',...o});
+const PEND=MC.whenMs('2026-11-14',true);
+test('published drops merge into the Market with the same window rules; bad records fall back to the built-in catalog',()=>{
+  try{const base=JSON.stringify(E.marketItems(rich(5000),g,PEND-DAY));
+    for(const bad of [null,'nope',[1,2],{items:'x'},{items:[{id:'BAD ID'}]},{items:[pubRow({id:'ship-candy'})]},{items:[pubRow({price:99999})]}]){E.setDrops(bad,PEND-DAY);assert.equal(JSON.stringify(E.marketItems(rich(5000),g,PEND-DAY)),base,JSON.stringify(bad));}
+    E.setDrops({v:1,items:[pubRow()],retired:{}},PEND-DAY);const S=rich(5000);
+    const it=E.marketItems(S,g,PEND-DAY).find(i=>i.id==='pub-comet');assert.ok(it&&it.limited);assert.equal(MC.endsLabel(it.endsInMs),'Ends in 1d 0h');assert.equal(MC.endsLabel(it.endsInMs-1),'Last day');
+    assert.ok(E.buy(S,g,{pid:pid(400),item:'pub-comet'},PEND-DAY).ok);assert.ok(S.wallet.stickers.some(x=>x.id==='pub-comet'));
+    E.setDrops({v:1,items:[pubRow()]},PEND+DAY);assert.ok(E.marketItems(S,g,PEND+DAY).find(i=>i.id==='pub-comet').owned,'owner keeps it');
+    assert.equal(E.buy(rich(5000),g,{pid:pid(401),item:'pub-comet'},PEND+DAY).error,'That one has left the Market.');}
+  finally{E.setDrops(null);}});
+test('no re-runs: a record that tries to revive or extend an expired id cannot sell it; owners still keep it',()=>{
+  try{const rec={v:1,items:[pubRow({until:'2027-01-31'})],retired:{'pub-comet':PEND}};E.setDrops(rec,PEND+DAY);
+    const S=rich(5000);assert.ok(!E.marketItems(S,g,PEND+DAY).some(i=>i.id==='pub-comet'));
+    assert.equal(E.buy(S,g,{pid:pid(410),item:'pub-comet'},PEND+DAY).error,'That one has left the Market.');assert.equal(S.wallet?.spent||0,0);
+    const O=rich(5000);O.wallet={spent:0,ledger:[],owned:{'pub-comet':1},equipped:{},active:{},choices:{},days:{}};assert.ok(E.marketItems(O,g,PEND+DAY).find(i=>i.id==='pub-comet').owned);
+    const r2=E.dropsRecord({items:[pubRow()]},E.MARKET,PEND+DAY);assert.equal(r2.retired['pub-comet'],PEND,'an expired published row is retired');}
+  finally{E.setDrops(null);}});
+const pubRun=(dir,rows,{dry=false,now}={})=>{const f=path.join(dir,'drop-'+Math.random().toString(36).slice(2)+'.json');fs.writeFileSync(f,JSON.stringify({items:rows}));
+  try{return spawnSync(process.execPath,['publish-market.mjs',f,'--local',...(dry?['--dry-run']:[])],{cwd:ROOT,encoding:'utf8',env:{...process.env,DATA_DIR:path.join(dir,'kv'),...(now?{MARKET_NOW:String(now)}:{})}});}finally{fs.rmSync(f);}};
+test('publish-market: dry run validates; rejects a built-in id, a behaviour row, until not after drop, a missing until',()=>{
+  const dir=tmpDir('jane-pub-');try{const T=PEND-5*DAY;
+    let r=pubRun(dir,[pubRow()],{dry:true,now:T});assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/dry run: 1 new item/);assert.ok(!fs.existsSync(path.join(dir,'kv','market%3Adrops.json')),'dry run writes nothing');
+    for(const [row,re] of [[pubRow({id:'ship-candy'}),/taken by a built-in/],[pubRow({id:'streak-freeze'}),/taken by a built-in/],[pubRow({until:'2026-10-30'}),/until must be after drop/],[pubRow({until:undefined}),/needs both/]]){
+      r=pubRun(dir,[row],{now:T});assert.equal(r.status,1,JSON.stringify(row));assert.match(r.stderr,re);}
+    assert.ok(!fs.existsSync(path.join(dir,'kv','market%3Adrops.json')),'rejected drops write nothing');}finally{fs.rmSync(dir,{recursive:true,force:true});}});
+test('publish-market: publishes, republishing the same row is a no-op, and an expired id can never come back',()=>{
+  const dir=tmpDir('jane-pub-');try{const K=path.join(dir,'kv','market%3Adrops.json');
+    let r=pubRun(dir,[pubRow()],{now:PEND-5*DAY});assert.equal(r.status,0,r.stderr);const rec=JSON.parse(fs.readFileSync(K,'utf8'));assert.deepEqual(rec.items.map(x=>x.id),['pub-comet']);
+    assert.deepEqual(fs.readdirSync(path.join(dir,'kv')).filter(f=>f.endsWith('.json')),['market%3Adrops.json'],'no progress key written');
+    r=pubRun(dir,[pubRow()],{now:PEND-4*DAY});assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/already published/);
+    r=pubRun(dir,[pubRow({price:250})],{now:PEND-4*DAY});assert.equal(r.status,1);assert.match(r.stderr,/Ids never change/);
+    const before=fs.readFileSync(K,'utf8');
+    for(const row of [pubRow(),pubRow({until:'2027-01-31'}),pubRow({drop:'2026-12-01',until:'2027-01-31'})]){r=pubRun(dir,[row],{now:PEND+DAY});assert.equal(r.status,1,JSON.stringify(row));assert.match(r.stderr,/Once gone, it stays gone/);}
+    assert.equal(fs.readFileSync(K,'utf8'),before,'nothing written on a rejected re-run');
+    r=pubRun(dir,[pubRow({id:'pub-comet-2',drop:'2026-11-15',until:'2026-11-30'})],{now:PEND+DAY});assert.equal(r.status,0,r.stderr);
+    const rec2=JSON.parse(fs.readFileSync(K,'utf8'));assert.equal(rec2.retired['pub-comet'],PEND);assert.deepEqual(rec2.items.map(x=>x.id),['pub-comet','pub-comet-2']);}
+  finally{fs.rmSync(dir,{recursive:true,force:true});}});
+
 // ---------- server: routes, purchase log, export ----------
 const DATA=tmpDir('jane-market-');let srv,B;
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -310,3 +351,16 @@ test('server: buy a pick; /api/state shows it; export carries market.choices and
   const ex=execFileSync(process.execPath,['export-progress.mjs','--local'],{cwd:ROOT,env:{...process.env,DATA_DIR:DATA},encoding:'utf8'});
   const X=JSON.parse(fs.readFileSync(ex.match(/wrote (\S+\.json)/)[1],'utf8'));assert.equal(X.market.choices.path.topicId,m.path.offers[0].topicId);
   assert.equal(X.market.openChoices.path.topicId,m.path.offers[0].topicId);assert.match(X.quests.nextStep,/MARKET CHOICE/);assert.match(X.quests.nextStep,/"honors"/);});
+
+test('server: a locally published drop shows with a countdown, sells once, and after until is gone for others but kept by the buyer',async()=>{
+  const day=today,end=new Date(Date.parse(day+'T12:00:00Z')+10*DAY).toISOString().slice(0,10);
+  const f=path.join(DATA,'drop.json');fs.writeFileSync(f,JSON.stringify({items:[{id:'srv-drop-sticker',kind:'sticker',price:150,emoji:'🌠',title:'Shooting star sticker',drop:day,until:end}]}));
+  const p=spawnSync(process.execPath,['publish-market.mjs',f,'--local'],{cwd:ROOT,encoding:'utf8',env:{...process.env,DATA_DIR:DATA}});fs.rmSync(f);assert.equal(p.status,0,p.stderr);
+  try{let m=(await call('/api/market')).j;const it=m.items.find(i=>i.id==='srv-drop-sticker');assert.ok(it&&it.limited&&it.isNew);assert.match(MC.endsLabel(it.endsInMs),/^Ends in (9|10)d/);
+    const a=await call('/api/market/buy',{pid:'srv-pid-40',item:'srv-drop-sticker'});assert.equal(a.status,200);const spent=a.j.wallet.spent;
+    assert.ok((await call('/api/market/buy',{pid:'srv-pid-41',item:'srv-drop-sticker'})).j.already);
+    fs.writeFileSync(path.join(DATA,'debug%3AclockOffsetDays.json'),'30');
+    m=(await call('/api/market')).j;assert.ok(m.items.find(i=>i.id==='srv-drop-sticker').owned,'buyer keeps it after until');
+    assert.ok(m.wallet.stickers.some(x=>x.id==='srv-drop-sticker'));assert.equal(m.wallet.spent,spent);
+    fs.writeFileSync(path.join(DATA,'market%3Adrops.json'),'{not json');assert.equal((await call('/api/market')).status,200,'a malformed record never breaks the Market');}
+  finally{fs.rmSync(path.join(DATA,'debug%3AclockOffsetDays.json'),{force:true});fs.rmSync(path.join(DATA,'market%3Adrops.json'),{force:true});}});

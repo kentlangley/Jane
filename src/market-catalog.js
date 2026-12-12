@@ -1,4 +1,4 @@
-// Points Market catalog (plans/market-economy.md). Cosmetic rows (skins, stickers, titles) live in data/market/catalog.json
+// Points Market catalog (plans/archive/market-economy.md). Cosmetic rows (skins, stickers, titles) live in data/market/catalog.json
 // so new items ship as data. build.mjs runs checkCatalog on it, and the engine skips any row that fails checkRow.
 // Windows: a row may carry "drop" (first moment on sale) and "until" (last day on sale). Each is a Pacific date
 // (YYYY-MM-DD: drop starts at 00:00 PT that day, until runs through the end of that PT day) or an ISO timestamp with an

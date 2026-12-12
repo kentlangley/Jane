@@ -1,6 +1,6 @@
 # Points Market catalog
 
-`catalog.json` holds the cosmetic Market items: skins, stickers and (from Slice 3) titles. Behaviour items (whispers, shields, freezes, picks, Prove-It) stay in `src/engine.js`. Plan: `plans/market-economy.md`.
+`catalog.json` holds the cosmetic Market items: skins, stickers and (from Slice 3) titles. Behaviour items (whispers, shields, freezes, picks, Prove-It) stay in `src/engine.js`. Plan: `plans/archive/market-economy.md`.
 
 Each row:
 
@@ -24,3 +24,7 @@ Rules:
 - No re-runs: an expired id is never re-listed, extended or reused. New drops use new ids.
 
 `npm run build` fails on a bad row (duplicate id, unknown kind or slot, missing look, price out of range, bad date, `until` not after `drop`).
+
+## Publishing a drop without a code release
+
+`publish-market.mjs` adds limited-time rows to storage (KV key `market:drops`), which the app merges with this file. Rules and the operator steps are in `LESSONS.md` "Market drops". A published row needs both `drop` and `until`, may not reuse a built-in or behaviour id, and can never revive or extend an expired id: the record keeps a `retired` list of every id that has expired, and the app caps any row on that list at its recorded end. A bad or missing record is ignored, so this built-in catalog always renders.
