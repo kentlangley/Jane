@@ -4,7 +4,7 @@
     {"id":"test-sticker","kind":"sticker","price":25,"emoji":"🌟","title":"Gold star sticker","note":"Shows as a 🌟 sticker chip next to your stars at the top (not a new score)."},
     {"id":"ship-candy","kind":"skin","slot":"ship","price":300,"emoji":"🍭","title":"Candy Cruiser","note":"Pink sails on the ships sailing your My World map.","look":{"sail":"#f48fb1","hull":"#ce93d8","flag":"#ff4081"}},
     {"id":"ship-pirate","kind":"skin","slot":"ship","price":400,"emoji":"🏴‍☠️","title":"Pirate Fleet","note":"Black sails on the ships sailing your My World map. Arrr!","look":{"sail":"#263238","hull":"#4e342e","flag":"#fafafa"}},
-    {"id":"ship-gold","kind":"skin","slot":"ship","price":900,"emoji":"👑","title":"Golden Galleon","note":"Gold sails on your My World ships — look for the big crowned galleon!","look":{"sail":"#ffd54f","hull":"#ff8f00","flag":"#d50000"}},
+    {"id":"ship-gold","kind":"skin","slot":"ship","price":900,"emoji":"👑","title":"Golden Galleon","note":"Gold sails on your My World ships. Find for the big crowned galleon!","look":{"sail":"#ffd54f","hull":"#ff8f00","flag":"#d50000"}},
     {"id":"avatar-fox","kind":"skin","slot":"avatar","price":300,"emoji":"🦊","title":"Clever Fox","note":"Your badge at the top of the screen.","look":{"face":"🦊"}},
     {"id":"avatar-ninja","kind":"skin","slot":"avatar","price":500,"emoji":"🥷","title":"Math Ninja","note":"Your badge at the top of the screen.","look":{"face":"🥷"}},
     {"id":"avatar-astronaut","kind":"skin","slot":"avatar","price":500,"emoji":"🧑‍🚀","title":"Space Explorer","note":"Your badge at the top of the screen.","look":{"face":"🧑‍🚀"}},
@@ -17,6 +17,17 @@
     {"id":"theme-lava","kind":"skin","slot":"theme","price":1500,"emoji":"🌋","title":"Lava World","note":"Paints the whole app AND your My World map with lava seas and smoky shores.","look":{"sea":["#ffcc80","#e64a19","#3e2723"],"grass":["#aed581","#689f38"],"bg":["#ff8a65","#e64a19","#3e2723"]}},
     {"id":"ship-ghost","kind":"skin","slot":"ship","price":0,"emoji":"👻","title":"Ghost Ship","note":"A rare see-through ship from a mystery chest.","look":{"sail":"#e0f7fa","hull":"#90a4ae","flag":"#80deea"},"chest":true},
     {"id":"avatar-unicorn","kind":"skin","slot":"avatar","price":0,"emoji":"🦄","title":"Rainbow Unicorn","note":"A rare badge from a mystery chest.","look":{"face":"🦄"},"chest":true},
-    {"id":"theme-candy","kind":"skin","slot":"theme","price":0,"emoji":"🍬","title":"Candy Sea","note":"A rare strawberry-milk Map from a mystery chest.","look":{"sea":["#f8bbd0","#f06292","#880e4f"],"grass":["#e6ee9c","#9ccc65"]},"chest":true}
+    {"id":"theme-candy","kind":"skin","slot":"theme","price":0,"emoji":"🍬","title":"Candy Sea","note":"A rare strawberry-milk Map from a mystery chest.","look":{"sea":["#f8bbd0","#f06292","#880e4f"],"grass":["#e6ee9c","#9ccc65"]},"chest":true},
+    {"id":"theme-deep-space","kind":"skin","slot":"theme","price":4000,"emoji":"🌌","title":"Deep Space","note":"Paints the whole app AND your My World map in deep space colors. Limited time.","look":{"sea":["#7e57c2","#311b92","#0b0630"],"grass":["#80cbc4","#00796b"],"bg":["#4527a0","#1a0f4d","#05021a"],"dark":true},"drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"ship-rocket","kind":"skin","slot":"ship","price":2500,"emoji":"🚀","title":"Rocket Fleet","note":"Silver and flame sails on your My World ships. Limited time.","look":{"sail":"#eceff1","hull":"#546e7a","flag":"#ff3d00"},"drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"boss-orbit","kind":"skin","slot":"boss","price":3000,"emoji":"🛰️","title":"Orbit Bosses","note":"Satellites, comets and planets. Same fight, same hearts. Limited time.","look":{"set":["🛰️","☄️","👽","🪐"],"frame":"robots"},"drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"avatar-comet-rider","kind":"skin","slot":"avatar","price":2000,"emoji":"☄️","title":"Comet Rider","note":"Your badge at the top of the screen. Limited time.","look":{"face":"☄️"},"drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"st-rocket","kind":"sticker","price":150,"emoji":"🚀","title":"Rocket sticker","note":"A sticker for your shelf. Limited time.","drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"st-telescope","kind":"sticker","price":250,"emoji":"🔭","title":"Telescope sticker","note":"A sticker for your shelf. Limited time.","drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"st-ringed-planet","kind":"sticker","price":300,"emoji":"🪐","title":"Ringed planet sticker","note":"A sticker for your shelf. Limited time.","drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"st-satellite","kind":"sticker","price":400,"emoji":"🛰️","title":"Satellite sticker","note":"A sticker for your shelf. Limited time.","drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"title-stargazer","kind":"title","price":400,"emoji":"🏷️","title":"Stargazer","note":"A title you can wear next to your badge. Limited time.","drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"title-time-traveler","kind":"title","price":600,"emoji":"🏷️","title":"Time Traveler","note":"A title you can wear next to your badge. Limited time.","drop":"2026-12-12","until":"2026-12-25"},
+    {"id":"title-star-navigator","kind":"title","price":800,"emoji":"🏷️","title":"Star Navigator","note":"A title you can wear next to your badge. Limited time.","drop":"2026-12-12","until":"2026-12-25"}
   ]
 }

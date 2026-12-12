@@ -13,9 +13,11 @@ const BOSSES=['🐉','👾','🦖','🐙','🤖','🧌'];
 function say(t){const b=$('jane');b.innerHTML=gl(t);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}
 function confetti(n=40){for(let i=0;i<n;i++){const e=document.createElement('div');e.className='confetti';e.textContent=['🎉','⭐','🍕','✨','🎈','💜'][i%6];e.style.left=Math.random()*100+'vw';e.style.animationDuration=1.5+Math.random()*2+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4000);}}
 function banner(t){const b=document.createElement('div');b.className='banner';b.innerHTML=`<div>${t}</div>`;document.body.appendChild(b);setTimeout(()=>b.remove(),2000);}
-function chips(s){const W=s.wallet;$('pts').textContent='⭐ '+(W?W.balance:s.points)+' pts';$('pts').title=W?`${W.balance} to spend in the Market (earned ${W.earned}, spent ${W.spent})`:'';{const f=W?.looks?.avatar?.face,me=$('me');if(me){me.hidden=!f;me.textContent=f||'';}}$('stars').textContent='🌟 '+s.stars;$('streak').textContent='🔥 '+s.streak+(W?.shield?' 🛡️':'');$('streak').title=W?.shield?`${W.shield} streak shield${W.shield>1?'s':''} ready`:'';{const D=s.days,el=$('days');if(el){el.hidden=!D?.n;el.textContent=`📅 ${D?.n||0}${D?.atRisk?' 🧊':''}`;el.title=D?.n?`${D.n} day${D.n>1?'s':''} in a row (best ${D.best})${D.freeze?` · ${D.freeze} freeze${D.freeze>1?'s':''} saved`:''}${D.atRisk?' · a freeze will save it when you play today':''}`:'';}}$('pct').textContent=`🗺️ ${s.progress.pct}%`;
+function chips(s){const W=s.wallet;$('pts').textContent='⭐ '+(W?W.balance:s.points)+' pts';$('pts').title=W?`${W.balance} to spend in the Market (earned ${W.earned}, spent ${W.spent})`:'';{const f=W?.looks?.avatar?.face,me=$('me');if(me){me.hidden=!f;me.textContent=f||'';}}{const t=W?.looks?.title?.title,el=$('metitle');if(el){el.hidden=!t;el.textContent=t?'🏷️ '+t:'';}}$('stars').textContent='🌟 '+s.stars;$('streak').textContent='🔥 '+s.streak+(W?.shield?' 🛡️':'');$('streak').title=W?.shield?`${W.shield} streak shield${W.shield>1?'s':''} ready`:'';{const D=s.days,el=$('days');if(el){el.hidden=!D?.n;el.textContent=`📅 ${D?.n||0}${D?.atRisk?' 🧊':''}`;el.title=D?.n?`${D.n} day${D.n>1?'s':''} in a row (best ${D.best})${D.freeze?` · ${D.freeze} freeze${D.freeze>1?'s':''} saved`:''}${D.atRisk?' · a freeze will save it when you play today':''}`:'';}}$('pct').textContent=`🗺️ ${s.progress.pct}%`;
  // worn theme paints the whole app (not only the Map sea); stickers show in a header chip with a one-time tip
- const tid=W?.equipped?.theme||'';document.body.classList.remove('theme-night','theme-sunset','theme-lava');if(tid)document.body.classList.add(tid);
+ const tid=W?.equipped?.theme||'',TL=W?.looks?.theme,BUILT=['theme-night','theme-sunset','theme-lava'];document.body.classList.remove(...BUILT,'theme-dark');document.body.style.background='';if(tid)document.body.classList.add(tid);
+ // newer themes (data/market/catalog.json) paint the page from look.bg; a dark look reuses the night card colours
+ if(tid&&!BUILT.includes(tid)&&TL?.bg?.length===3){document.body.style.background=`linear-gradient(135deg,${TL.bg[0]},${TL.bg[1]} 45%,${TL.bg[2]})`;if(TL.dark)document.body.classList.add('theme-night','theme-dark');}
  const sts=[...(W?.stickers||[])];if(W?.owned?.['test-sticker']&&!sts.some(x=>x.id==='test-sticker'))sts.push({id:'test-sticker',emoji:'🌟',title:'Gold star sticker'});
  const sk=$('stickers');if(sk){sk.hidden=!sts.length;sk.textContent=sts.map(x=>x.emoji||'🌟').join('')+(sts.length>1?'':'');sk.title=sts.length?('Your stickers: '+sts.map(x=>x.title||'sticker').join(', ')):'';
   if(sts.length&&!localStorage.getItem('jane-sticker-tip')){localStorage.setItem('jane-sticker-tip','1');say('🌟 Your gold star sticker lives up here next to your stars — tap the chip anytime to see your collection!');}}
@@ -580,7 +582,7 @@ addEventListener('scroll',()=>gclose(),{passive:true});
 // ---------- Points Market (plans/archive/points-market.md, #74; idea credit: Christopher) ----------
 // Points buy fun and choice: never mastery or medals. The server keeps the wallet
 // (balance = earned − spent) and the prices; the client only sends a purchase id (pid) so a retry never charges twice.
-const MK_GROUP={new:'✨ New this week','skin-ship':'⛵ Ships','skin-avatar':'🙂 Avatars','skin-boss':'👾 Boss skins','skin-theme':'🎨 Map themes',sticker:'🌟 Stickers',prove:'🎟️ Prove it',path:'🧭 Choose your next quest',theme:'🧭 Choose your next quest',extra:'🎒 Handy extras',chest:'🧰 Mystery chests'};
+const MK_GROUP={new:'✨ New this week','skin-ship':'⛵ Ships','skin-avatar':'🙂 Avatars','skin-boss':'👾 Boss skins','skin-theme':'🎨 Map themes','skin-title':'🏷️ Titles',sticker:'🌟 Stickers',prove:'🎟️ Prove it',path:'🧭 Choose your next quest',theme:'🧭 Choose your next quest',extra:'🎒 Handy extras',chest:'🧰 Mystery chests'};
 const mkPid=()=>{const r=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,12));return('p'+r).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);};
 let MK=null,_mkFocus=null;
 async function loadMarket(){let d;try{d=await api('/api/market');}catch{d=null;}if(d?.items)mkStamp(d.items);if(!d||d.error){$('mlist').innerHTML='<p class="small">The Market is closed for a moment. Try again soon! 🛒</p>';return;}
@@ -591,7 +593,7 @@ function paintMarket(){const d=MK;if(!d)return;const W=d.wallet;
  const groups={new:[]};for(const it of d.items){(groups[it.isNew?'new':it.slot?'skin-'+it.slot:it.kind==='theme'?'path':it.kind]??=[]).push(it);}if(!groups.new.length)delete groups.new;
  $('mlist').innerHTML=Object.entries(groups).map(([k,items])=>`<div class="card mksec"><h3>${esc(MK_GROUP[k]||k)}</h3><div class="mkgrid">${items.map(mkCard).join('')}</div></div>`).join('');
  $('mlist').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=d.items.find(i=>i.id===b.dataset.buy);if(!it)return;if(it.kind==='prove')return mkProve(it);if(it.kind==='path'||it.kind==='theme')return mkPick(it);mkConfirm(it,it.kind==='chest'?{after:r=>r.prize&&chestReveal(r.prize)}:{});});
- $('mlist').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>mkEquip(b.dataset.slot,b.dataset.eq==='off'?null:b.dataset.eq));}
+ document.querySelectorAll('#mlist [data-eq],#mbal [data-eq]').forEach(b=>b.onclick=()=>mkEquip(b.dataset.slot,b.dataset.eq==='off'?null:b.dataset.eq));}
 function mkCard(it){const bal=MK.wallet.balance,PV=MK.prove;
  if(it.kind==='prove'&&PV&&(!PV.due.length||!PV.left))return`<div class="mkcard" id="mkprove"><div class="mkemo" aria-hidden="true">${esc(it.emoji)}</div><b>${esc(it.title)}</b><div class="small">${esc(it.note||'')}</div><div class="mkprice">⭐ ${it.price}</div><button type="button" disabled>${PV.left?'No reviews due right now 🌱':'Come back tomorrow 🌙'}</button></div>`;
  const pk=(it.kind==='path'||it.kind==='theme')&&MK.wallet.choices?.[it.kind],open=pk&&!pk.used;
@@ -640,10 +642,10 @@ function pickLine(s){const C=s?.wallet?.choices||{},p=C.path&&!C.path.used?C.pat
  if(!el){el=document.createElement('div');el.id='pickline';el.className='card pickline';el.setAttribute('role','status');$('campaign').after(el);}
  el.hidden=false;el.innerHTML=`🧭 <b>Next quest: your pick!</b> ${p?esc(p.name):''}${p&&t?' · ':''}${t?esc((t.emoji||'')+' '+t.title):''}<span class="small"> Jane is building it.</span>`;}
 // stickers, titles, extras in your pocket
-function mkShelf(W,d){const st0=(d.items||[]).filter(i=>i.kind==='sticker'&&i.owned).map(i=>({emoji:i.emoji,title:i.title})),sts=[...st0,...(W.stickers||[])];
+function mkShelf(W,d){const st0=(d.items||[]).filter(i=>i.kind==='sticker'&&i.owned).map(i=>({id:i.id,emoji:i.emoji,title:i.title})),seen=new Set(),sts=[...st0,...(W.stickers||[])].filter(x=>!x.id||!seen.has(x.id)&&seen.add(x.id));
  const pk=[W.hintTokens&&`🤫 ×${W.hintTokens}`,W.shield&&`🛡️ ×${W.shield}`,W.freeze&&`🧊 ×${W.freeze}`].filter(Boolean);
  return(sts.length?`<div class="mkshelf" aria-label="Your stickers">${sts.map(x=>`<span title="${esc(x.title)}">${esc(x.emoji)}</span>`).join('')}</div>`:'')
-  +((W.titles||[]).length?`<div class="small">🏷️ Titles: ${W.titles.map(t=>`<b>${esc(t.title)}</b>`).join(' · ')}</div>`:'')
+  +((W.titles||[]).length?`<div class="small mktitles">🏷️ Titles: ${W.titles.map(t=>W.equipped?.title===t.id?`<button type="button" class="ghost" data-eq="off" data-slot="title">✓ ${esc(t.title)} · take off</button>`:`<button type="button" class="ghost" data-eq="${esc(t.id)}" data-slot="title">Wear ${esc(t.title)}</button>`).join(' ')}</div>`:'')
   +(pk.length?`<div class="small">🎒 In your pocket: ${pk.join(' · ')}</div>`:'');}
 function chestReveal(p){const o=document.createElement('div');o.className='freveal';
  o.innerHTML=`<div class="frbox"><div class="fremo">${esc(p.emoji||'🎁')}</div><div class="frnew">🧰 The chest pops open!</div><h3>${esc(p.title||'A prize')}</h3>
