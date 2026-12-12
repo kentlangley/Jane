@@ -7,7 +7,7 @@ const lines=files.flatMap(f=>fs.readFileSync(path.join(DIR,f),'utf8').split('\n'
 const topics=JSON.parse(fs.readFileSync(path.join(ROOT,'data/marble/topics.json'),'utf8')).topics,ids=new Set([...topics,...loadJaneTopics(ROOT,topics).janeTopics].map(t=>t.id)); // Marble + Jane's own (data/jane/)
 const tax=JSON.parse(fs.readFileSync(path.join(ROOT,'public/tax.json'),'utf8'));
 // a scratch copy of the build inputs (node_modules linked) so build.mjs can run on modified data without touching the repo
-function scratch(){const d=tmpDir('jane-kid-');for(const p of['build.mjs','lib-regions.mjs','lib-jane-topics.mjs','migrate-kid-prompts.mjs','prototype/server.js','vendor/entry.mjs','data'])fs.cpSync(path.join(ROOT,p),path.join(d,p),{recursive:true});
+function scratch(){const d=tmpDir('jane-kid-');for(const p of['build.mjs','lib-regions.mjs','lib-jane-topics.mjs','migrate-kid-prompts.mjs','prototype/server.js','vendor/entry.mjs','src/market-catalog.js','data'])fs.cpSync(path.join(ROOT,p),path.join(d,p),{recursive:true});
   for(const p of['src','public'])fs.mkdirSync(path.join(d,p),{recursive:true});fs.symlinkSync(path.join(ROOT,'node_modules'),path.join(d,'node_modules'));return d;}
 // scratch builds use the same region filter as this checkout's tax.json
 const run=(d,f,args=[])=>spawnSync(process.execPath,[f,...args],{cwd:d,encoding:'utf8',env:{...process.env,HIDE_REGIONS:(tax.hidden?.regions||[]).join(',')}});

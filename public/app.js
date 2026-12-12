@@ -580,15 +580,15 @@ addEventListener('scroll',()=>gclose(),{passive:true});
 // ---------- Points Market (plans/archive/points-market.md, #74; idea credit: Christopher) ----------
 // Points buy fun and choice: never mastery or medals. The server keeps the wallet
 // (balance = earned − spent) and the prices; the client only sends a purchase id (pid) so a retry never charges twice.
-const MK_GROUP={'skin-ship':'⛵ Ships','skin-avatar':'🙂 Avatars','skin-boss':'👾 Boss skins','skin-theme':'🎨 Map themes',sticker:'🌟 Stickers',prove:'🎟️ Prove it',path:'🧭 Choose your next quest',theme:'🧭 Choose your next quest',extra:'🎒 Handy extras',chest:'🧰 Mystery chests'};
+const MK_GROUP={new:'✨ New this week','skin-ship':'⛵ Ships','skin-avatar':'🙂 Avatars','skin-boss':'👾 Boss skins','skin-theme':'🎨 Map themes',sticker:'🌟 Stickers',prove:'🎟️ Prove it',path:'🧭 Choose your next quest',theme:'🧭 Choose your next quest',extra:'🎒 Handy extras',chest:'🧰 Mystery chests'};
 const mkPid=()=>{const r=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,12));return('p'+r).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);};
 let MK=null,_mkFocus=null;
-async function loadMarket(){let d;try{d=await api('/api/market');}catch{d=null;}if(!d||d.error){$('mlist').innerHTML='<p class="small">The Market is closed for a moment. Try again soon! 🛒</p>';return;}
+async function loadMarket(){let d;try{d=await api('/api/market');}catch{d=null;}if(d?.items)mkStamp(d.items);if(!d||d.error){$('mlist').innerHTML='<p class="small">The Market is closed for a moment. Try again soon! 🛒</p>';return;}
  MK=d;if(st){st.wallet=d.wallet;chips(st);}paintMarket();}
-function mkSetWallet(r){if(r.wallet&&r.items)MK={...MK,wallet:r.wallet,items:r.items,prove:r.prove?.due?r.prove:MK?.prove,path:r.path?.offers?r.path:MK?.path};if(r.state){st=r.state;chips(st);}}
+function mkSetWallet(r){if(r.items)mkStamp(r.items);if(r.wallet&&r.items)MK={...MK,wallet:r.wallet,items:r.items,prove:r.prove?.due?r.prove:MK?.prove,path:r.path?.offers?r.path:MK?.path};if(r.state){st=r.state;chips(st);}}
 function paintMarket(){const d=MK;if(!d)return;const W=d.wallet;
  $('mbal').innerHTML=`<div class="mkbal">⭐ ${W.balance.toLocaleString()} <span>to spend</span></div><div class="small">earned ${W.earned.toLocaleString()} · spent ${W.spent.toLocaleString()} · your medals and skills never cost points</div>${mkShelf(W,d)}`;
- const groups={};for(const it of d.items){(groups[it.slot?'skin-'+it.slot:it.kind==='theme'?'path':it.kind]??=[]).push(it);}
+ const groups={new:[]};for(const it of d.items){(groups[it.isNew?'new':it.slot?'skin-'+it.slot:it.kind==='theme'?'path':it.kind]??=[]).push(it);}if(!groups.new.length)delete groups.new;
  $('mlist').innerHTML=Object.entries(groups).map(([k,items])=>`<div class="card mksec"><h3>${esc(MK_GROUP[k]||k)}</h3><div class="mkgrid">${items.map(mkCard).join('')}</div></div>`).join('');
  $('mlist').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=d.items.find(i=>i.id===b.dataset.buy);if(!it)return;if(it.kind==='prove')return mkProve(it);if(it.kind==='path'||it.kind==='theme')return mkPick(it);mkConfirm(it,it.kind==='chest'?{after:r=>r.prize&&chestReveal(r.prize)}:{});});
  $('mlist').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>mkEquip(b.dataset.slot,b.dataset.eq==='off'?null:b.dataset.eq));}
@@ -599,7 +599,12 @@ function mkCard(it){const bal=MK.wallet.balance,PV=MK.prove;
  const btn=it.owned&&it.slot?(it.equipped?`<button type="button" class="ghost" data-eq="off" data-slot="${esc(it.slot)}">✓ Wearing · take off</button>`:`<button type="button" data-eq="${esc(it.id)}" data-slot="${esc(it.slot)}">Wear it</button>`)
   :it.owned&&it.once?`<span class="mkown">✓ ${it.kind==='chest'?'Opened!':'Yours!'}</span>`
   :`<button type="button" data-buy="${esc(it.id)}"${it.affordable?'':' disabled'}>${it.affordable?`Buy · ⭐ ${it.price}`:`Need ${it.price-bal} more ⭐`}</button>`;
- return`<div class="mkcard${it.owned?' own':''}${it.equipped?' on':''}"><div class="mkemo" aria-hidden="true">${esc(it.emoji)}</div><b>${esc(it.title)}</b><div class="small">${esc(it.note||'')}</div><div class="mkprice">⭐ ${it.price}</div>${btn}</div>`;}
+ const tag=(it.isNew?'<span class="mknew">New this week</span>':'')+(it.limited&&!it.owned?`<span class="mkends" data-ends="${it.endsAt}">⏳ ${mkEnds(it.endsAt-Date.now())}</span>`:'');
+ return`<div class="mkcard${it.owned?' own':''}${it.equipped?' on':''}${it.limited?' timed':''}">${tag}<div class="mkemo" aria-hidden="true">${esc(it.emoji||'🏷️')}</div><b>${esc(it.title)}</b><div class="small">${esc(it.note||'')}</div><div class="mkprice">⭐ ${it.price}</div>${btn}</div>`;}
+// limited-time items: the server sends time left; the card counts down (display only, the server decides)
+function mkStamp(items){const t=Date.now();for(const i of items)if(i.endsInMs!=null)i.endsAt=t+i.endsInMs;}
+function mkEnds(ms){if(!(ms>0))return 'Gone';if(ms<864e5)return 'Last day';return `Ends in ${Math.floor(ms/864e5)}d ${Math.floor(ms%864e5/36e5)}h`;}
+setInterval(()=>{if($('market')?.hidden)return;let gone=false;document.querySelectorAll('[data-ends]').forEach(el=>{const ms=+el.dataset.ends-Date.now();if(ms<=0)gone=true;el.textContent='⏳ '+mkEnds(ms);});if(gone)loadMarket();},30000);
 function mkClose(){const o=document.querySelector('.mkconfirm');if(!o)return;o.remove();(_mkFocus&&document.contains(_mkFocus)?_mkFocus:$('mbal'))?.focus?.();_mkFocus=null;}
 // buy → confirm → owned. opt.meta goes to the server; opt.after(r) runs after a good buy.
 function mkConfirm(it,opt={}){if(!it||!MK)return;mkClose();_mkFocus=document.activeElement;const pid=mkPid(),left=MK.wallet.balance-it.price;

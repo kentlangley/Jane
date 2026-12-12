@@ -187,6 +187,54 @@ test('M4: retuning never rewrites history; an older freeze bought at 80 still re
   // a retry of the old purchase id returns the original row at 80
   const r=E.buy(S,g,{pid:pid(90),item:'streak-freeze'},NOW);assert.ok(r.already);assert.equal(r.row.price,80);assert.equal(S.wallet.spent,spent+500);});
 
+
+// ---------- market economy Slice 2 (#150): catalog in data, drop windows, limited-time items ----------
+const MC=await import('../src/market-catalog.js');
+const withRows=(rows,fn)=>{E.MARKET.push(...rows);try{return fn();}finally{for(const r of rows)E.MARKET.splice(E.MARKET.indexOf(r),1);}};
+const fixture=(o)=>({id:'fx-ship',kind:'skin',slot:'ship',once:true,price:400,emoji:'🚀',title:'Fixture Ship',note:'',look:{sail:'#000',hull:'#111',flag:'#222'},...o});
+test('catalog: shipped rows load from data/market/catalog.json with the same ids and prices, none timed',()=>{
+  const want={'test-sticker':25,'ship-candy':300,'ship-pirate':400,'ship-gold':900,'avatar-fox':300,'avatar-ninja':500,'avatar-astronaut':500,'avatar-dragon':800,'boss-robots':600,'boss-spooky':700,'boss-sea':1000,'theme-sunset':800,'theme-night':1200,'theme-lava':1500};
+  const items=E.marketItems(rich(0),g,NOW);for(const [id,p] of Object.entries(want)){const it=items.find(i=>i.id===id);assert.ok(it,id);assert.equal(it.price,p,id);assert.ok(!it.limited&&!it.isNew,id+' has no timer');}
+  assert.deepEqual(MC.checkCatalog(MC.rawCatalog().items),[]);assert.ok(['ship-ghost','avatar-unicorn','theme-candy'].every(id=>E.defOf(id)?.chest));});
+test('catalog: build check rejects bad rows (until not after drop, bad date, price, duplicate)',()=>{
+  const base={id:'fx-a',kind:'sticker',price:100,emoji:'⭐',title:'A'};
+  assert.equal(MC.checkRow(base),null);
+  assert.equal(MC.checkRow({...base,drop:'2026-12-12',until:'2026-12-12'}),null,'a one-day window');
+  assert.match(MC.checkRow({...base,drop:'2026-12-12T10:00:00Z',until:'2026-12-12T10:00:00Z'}),/until must be after drop/);
+  assert.equal(MC.checkRow({...base,drop:'2026-12-12',until:'2026-12-13'}),null);
+  assert.match(MC.checkRow({...base,drop:'2026-12-14',until:'2026-12-13'}),/until must be after drop/);
+  assert.match(MC.checkRow({...base,until:'2026-02-30'}),/until must be/);assert.match(MC.checkRow({...base,until:'2026-12-12T10:00'}),/until must be/);
+  assert.equal(MC.checkRow({...base,until:'2026-12-12T10:00:00-08:00'}),null);
+  assert.match(MC.checkRow({...base,price:9999}),/price/);assert.match(MC.checkRow({...base,kind:'skin',slot:'ship'}),/look/);
+  assert.match(MC.checkCatalog([base,base]).join(),/duplicate/);});
+test('catalog: Pacific dates; until runs through the end of that PT day',()=>{
+  assert.equal(new Date(MC.whenMs('2026-12-12',false)).toISOString(),'2026-12-12T08:00:00.000Z');
+  assert.equal(new Date(MC.whenMs('2026-12-25',true)).toISOString(),'2026-12-26T08:00:00.000Z');
+  assert.equal(new Date(MC.whenMs('2026-07-04',false)).toISOString(),'2026-07-04T07:00:00.000Z');
+  assert.equal(MC.endsLabel(4*DAY+6*36e5+60e3),'Ends in 4d 6h');assert.equal(MC.endsLabel(23*36e5),'Last day');});
+test('drop window: hidden and unbuyable before drop, "New this week" for 7 days, then a plain listing',()=>{
+  const row=fixture({drop:'2026-11-01'}),T0=MC.whenMs('2026-11-01',false);
+  withRows([row],()=>{const S=rich(2000);
+    assert.ok(!E.marketItems(S,g,T0-1).some(i=>i.id==='fx-ship'));
+    const x=E.buy(S,g,{pid:pid(200),item:'fx-ship'},T0-1);assert.match(x.error,/not in the Market yet/);assert.equal(S.wallet?.spent||0,0);
+    assert.equal(E.marketItems(S,g,T0).find(i=>i.id==='fx-ship').isNew,true);
+    const later=E.marketItems(S,g,T0+8*DAY).find(i=>i.id==='fx-ship');assert.ok(later);assert.ok(!later.isNew);});});
+test('limited-time: countdown while on sale; after until it is gone for non-owners and buy is refused with no charge',()=>{
+  const row=fixture({drop:'2026-11-01',until:'2026-11-14'}),END=MC.whenMs('2026-11-14',true);
+  withRows([row],()=>{const S=rich(2000);
+    const it=E.marketItems(S,g,END-(4*DAY+6*36e5+60e3)).find(i=>i.id==='fx-ship');assert.equal(it.limited,true);assert.equal(it.until,END);assert.equal(MC.endsLabel(it.endsInMs),'Ends in 4d 6h');
+    assert.equal(MC.endsLabel(E.marketItems(S,g,END-36e5).find(i=>i.id==='fx-ship').endsInMs),'Last day');
+    assert.ok(!E.marketItems(S,g,END).some(i=>i.id==='fx-ship'),'gone after until');
+    const x=E.buy(S,g,{pid:pid(201),item:'fx-ship'},END);assert.equal(x.error,'That one has left the Market.');assert.equal(x.gone,true);
+    assert.equal(S.wallet?.spent||0,0);assert.equal((S.wallet?.ledger||[]).length,0);});});
+test('limited-time: owners keep it forever; a retry of a finished purchase after until returns the original row, no second charge',()=>{
+  const row=fixture({drop:'2026-11-01',until:'2026-11-14'}),END=MC.whenMs('2026-11-14',true);
+  withRows([row],()=>{const S=rich(2000);const a=E.buy(S,g,{pid:pid(202),item:'fx-ship'},END-DAY);assert.ok(a.ok&&!a.already);const spent=S.wallet.spent;
+    const r=E.buy(S,g,{pid:pid(202),item:'fx-ship'},END+DAY);assert.ok(r.already);assert.deepEqual(r.row,a.row);assert.equal(S.wallet.spent,spent);
+    const it=E.marketItems(S,g,END+30*DAY).find(i=>i.id==='fx-ship');assert.ok(it&&it.owned,'owned item still listed');
+    const before=m0(S);assert.ok(E.equip(S,g,'ship','fx-ship').ok);assert.equal(E.walletState(S,g,END+30*DAY).looks.ship.id,'fx-ship');
+    assert.ok(E.equip(S,g,'ship',null).ok);assert.ok(E.equip(S,g,'ship','fx-ship').ok);assert.equal(m0(S),before);assert.equal(S.wallet.spent,spent,'wearing is free');});});
+
 // ---------- server: routes, purchase log, export ----------
 const DATA=tmpDir('jane-market-');let srv,B;
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());

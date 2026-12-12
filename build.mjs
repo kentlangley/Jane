@@ -17,6 +17,8 @@ const T='data/marble/';
 const all=JSON.parse(fs.readFileSync(T+'topics.json')).topics,allIds=new Set(all.map(t=>t.id));
 // Jane's own topics (data/jane/, see its README): not Marble's, so they live outside data/marble/ and survive a Marble
 // refresh. Same schema, ids start with jane_, appended after the Marble topics (existing tax.json positions never move).
+// Points Market catalog (data/market/catalog.json, plans/market-economy.md): fail the build on a bad row
+{const M=await import('./src/market-catalog.js');const errs=M.checkCatalog(M.rawCatalog().items);if(errs.length)throw Error('data/market/catalog.json:\n  '+errs.join('\n  '));}
 const {janeTopics,janeDeps}=await import('./lib-jane-topics.mjs').then(m=>m.loadJaneTopics('.',all));
 const janeIds=new Set(janeTopics.map(t=>t.id)),knownIds=new Set([...allIds,...janeIds]);
 // Topics not playable yet (data/kid-prompts/PENDING.txt, slice 3 #39) are left out of the app; the prerequisite graph is
