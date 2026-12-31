@@ -5,7 +5,17 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-31
+
 ### Added
+- **New Market drop notice** ([#159](https://github.com/kentlangley/Jane/issues/159)). A dot on the 🛒 Market tab shows while a new limited-time drop has an item the learner does not own and the Market has not been opened since that drop started. A one-time "New in the Market!" card on app open shows the drop's items, the countdown, and a "See the Market" button. Both are display only: they read `GET /api/market`, remember per device in localStorage, and write no progress. New drop items carry `dropAt` so the app can tell one drop from the next. A theme look may carry `bgFx`, a richer page background (used by the Ballpark Fireworks Night drop, #158).
+
+### Changed
+- **Review rebalanced toward new material** ([#161](https://github.com/kentlangley/Jane/issues/161)). A directly mastered topic retires from routine review once it passes Box 3 (into Box 4) or reaches Box 3 with zero misses; it stays mastered on the map, and any later miss brings it back to review. Topics mastered only by inference no longer generate routine due reviews or pad gates. Review gates scale with the real due backlog: 0 when nothing is due, up to 4/day (2 per gate) when due <= 15, up to 6/day (2 per gate) when due <= 35, and up to 9/day (3 per gate) when due > 35, with no spot-check padding. A regular quest now folds in at least 4 review items (4-5) and keeps at least 60% of graded pack items on new material; quests run 7-12 minutes. Review quests come about every 2-3 weeks, 20-24 graded items, when overdue <= 25. The nightly export's `reviewHealth` reports `retired`.
+- **Rare 90-day check for retired topics** ([#161](https://github.com/kentlangley/Jane/issues/161)). A retired topic becomes eligible again about 90 days after its last review. It can fill a leftover gate slot as an ordinary due review, only inside the backlog-scaled gate budget, and never adds slots, at most 2 such checks a day. A right first-try answer keeps it retired and restarts its 90-day clock; a miss un-retires it.
+
+Nothing stored is rewritten: mastery, medals, points, review boxes, due dates, balances and owned Market items are unchanged. `data/marble/` is unchanged.
+
 - **New Market drop notice** ([#159](https://github.com/kentlangley/Jane/issues/159)). A dot on the 🛒 Market tab shows while a new limited-time drop has an item the learner does not own and the Market has not been opened since that drop started. A one-time "New in the Market!" card on app open shows the drop's items, the countdown, and a "See the Market" button. Both are display only: they read `GET /api/market`, remember per device in localStorage, and write no progress. New drop items carry `dropAt` so the app can tell one drop from the next. A theme look may carry `bgFx`, a richer page background (used by the Ballpark Fireworks Night drop, #158).
 
 ## [0.10.0] - 2026-12-12
