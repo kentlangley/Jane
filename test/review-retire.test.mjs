@@ -79,3 +79,80 @@ test('publish-lessons warns when regular quest has <60% new material, but allows
   const r2=validate(p);assert.equal(r2.status,0,r2.stderr);
   assert.doesNotMatch(r2.stderr,/balance:/);
 });
+
+// ---- rare 90-day checks of retired topics ----
+const LATER=now+100*DAY;
+function checkSetup({due=2,retired=3,age=100,stages=7}={}){
+  const S=E.blank();S.firstDone=true;S.placement.done=true;S.itemsServed=10;S.quests={[D]:{started:now-1e5}};S.questFocus=D;
+  pool.slice(0,due).forEach((id,i)=>S.ts[id]={st:'mastered',how:'direct',conf:.9,box:1,due:now-(10-i)*DAY,at:now-20*DAY,last:now-20*DAY,c:3,w:0,ft:3});
+  const ret=pool.slice(40,40+retired);
+  ret.forEach((id,i)=>S.ts[id]={st:'mastered',how:'direct',conf:.9,box:4,due:now-10*DAY,at:now-200*DAY,last:LATER-(age+i)*DAY,c:6,w:0,ft:6});
+  const ids=pool.slice(10,10+stages);
+  const pack={date:D,quest:{title:'Test Quest',hook:'Go!',medal:{name:'Test Medal',emoji:'\u{1F3C5}'}},
+    topics:ids.map((id,i)=>({topicId:id,stage:{name:'Stop '+i,emoji:'\u2B50'},format:i===stages-1?'boss':'quest',questions:[mc(1),mc(2),mc(3),mc(4)]}))};
+  return{S,pack,ret,ids};
+}
+// play the quest; answer(it) returns the answer to give (default right). returns served gate items
+function play(S,pack,t0,answer){const gates=[];
+  for(let i=0;i<120&&!S.quests[D].done;i++){const t=t0+i*1000;const it=E.next(S,g,pack,t);if(!it)break;
+    if(it.format==='gate')gates.push(it);
+    const a=answer?answer(it):it.answer;const x=E.submit(S,g,a??it.answer,t);
+    if(!x.r.done&&x.r.retry)E.submit(S,g,a??'zzz',t);
+    if(E.completeQuest(S,g,pack,t))break;}
+  return gates;}
+
+test('retireCheckDue: a retired topic is eligible 90 days after its last review, not before; never when not retired or inferred',()=>{
+  E.configure({LEARNER_AGE:'10.5'});
+  const S=E.blank();const id=pool[40],tp=g.byId[id];
+  S.ts[id]={st:'mastered',how:'direct',box:4,due:now,at:now-200*DAY,last:now-89*DAY,w:0};
+  assert.equal(E.retireCheckDue(S,tp,now),false,'89 days: not yet');
+  S.ts[id].last=now-90*DAY;assert.equal(E.retireCheckDue(S,tp,now),true,'90 days: eligible');
+  S.ts[id].retired=now-10*DAY;assert.equal(E.retireCheckDue(S,tp,now),false,'a later retirement stamp restarts the clock');
+  S.ts[id].retired=now-200*DAY;S.ts[id].checkAt=now-5*DAY;assert.equal(E.retireCheckDue(S,tp,now),false,'a passed check restarts the clock');
+  S.ts[id]={st:'mastered',how:'direct',box:1,due:now-DAY,last:now-200*DAY,w:0};assert.equal(E.retireCheckDue(S,tp,now),false,'not retired');
+  S.ts[id]={st:'mastered',how:'inferred',box:4,due:now-DAY,last:now-200*DAY};assert.equal(E.retireCheckDue(S,tp,now),false,'inferred never');
+  E.configure({});
+});
+
+test('an eligible retired topic is served as a gate review inside the budget, and never adds slots',()=>{
+  E.configure({LEARNER_AGE:'10.5'});
+  const {S,pack,ret}=checkSetup({due:1,retired:3});
+  const gates=play(S,pack,LATER);
+  const checks=gates.filter(x=>x.retireCheck);
+  assert.ok(gates.length<=E.gateBudget(1).dayMax,'never more than the backlog budget: '+gates.length);
+  assert.ok(checks.length>=1&&checks.length<=E.RETIRE_CHECK_DAY_MAX,'checks served: '+checks.length);
+  assert.ok(checks.every(x=>ret.includes(x.topicId)&&x.mode==='review'));
+  assert.ok(gates.filter(x=>!x.retireCheck).length>=1,'ordinary due reviews still come first');
+  assert.ok(ret.every(id=>S.ts[id].st==='mastered'),'retired topics stay mastered');
+  E.configure({});
+});
+
+test('retired topics younger than 90 days are not served, and with no ordinary due backlog no check is served (no added slots)',()=>{
+  E.configure({LEARNER_AGE:'10.5'});
+  {const {S,pack}=checkSetup({due:2,retired:3,age:30});const gates=play(S,pack,LATER);assert.equal(gates.filter(x=>x.retireCheck).length,0);}
+  {const {S,pack}=checkSetup({due:0,retired:3});const gates=play(S,pack,LATER);assert.equal(gates.length,0,'budget is 0 when nothing is due');}
+  E.configure({});
+});
+
+test('at most 2 retired-topic checks a day even when many retired topics are eligible',()=>{
+  E.configure({LEARNER_AGE:'10.5'});
+  const {S,pack}=checkSetup({due:6,retired:12});
+  const gates=play(S,pack,LATER);
+  assert.ok(gates.filter(x=>x.retireCheck).length<=2,'checks: '+gates.filter(x=>x.retireCheck).length);
+  assert.ok(gates.length<=E.gateBudget(6).dayMax);
+  assert.equal(E.RETIRE_CHECK_DAY_MAX,2);
+  E.configure({});
+});
+
+test('a right answer on a retired check keeps it retired and resets its 90-day clock; a miss un-retires it',()=>{
+  E.configure({LEARNER_AGE:'10.5'});
+  {const {S,pack}=checkSetup({due:1,retired:3});
+    const gates=play(S,pack,LATER);const c=gates.find(x=>x.retireCheck);assert.ok(c);
+    const r=S.ts[c.topicId];assert.equal(E.isRetired(r),true,'still retired');assert.equal(r.st,'mastered');
+    assert.equal(E.retireCheckDue(S,g.byId[c.topicId],LATER+2*DAY),false,'clock reset');
+    assert.equal(E.retireCheckDue(S,g.byId[c.topicId],LATER+91*DAY),true,'eligible again about 90 days later');}
+  {const {S,pack}=checkSetup({due:1,retired:3});
+    const gates=play(S,pack,LATER,it=>it.retireCheck?'zzz wrong':it.answer);const c=gates.find(x=>x.retireCheck);assert.ok(c);
+    const r=S.ts[c.topicId];assert.equal(E.isRetired(r),false,'miss un-retires');assert.equal(r.retired,undefined);}
+  E.configure({});
+});

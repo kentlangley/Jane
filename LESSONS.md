@@ -54,6 +54,7 @@ quest topics may still appear in post-quest practice). If age is not configured,
   interval -> Box 4) or reaches Box 3 with zero misses. Mastery, medals, and points never change; the topic stays
   mastered on the map (`reviewHealth.retired` counts graduated topics). Any miss in a later quest or review
   immediately un-retires it and schedules it back into review.
+- **Rare 90-day check:** a retired topic becomes eligible for one check about 90 days after its last review (the latest of its last answer, its retirement stamp, and its last passed check). An eligible topic can fill a leftover review-gate slot as an ordinary due review, only while the ordinary due backlog leaves a gate budget, and never adds slots. At most 2 such checks a day. A right first-try answer keeps it retired and restarts its 90-day clock; a miss un-retires it as above.
 - **Inferred mastery:** inferred prerequisites do not generate routine due reviews or pad gates; if a learner later
   misses a dependent skill, `failUp` and `probeDown` handle the gap.
 - **Below-floor topics:** set aside (`reviewHealth.setAside`) unless missed directly in the last 14 days.

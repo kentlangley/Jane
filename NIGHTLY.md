@@ -44,7 +44,7 @@ in the boss, and let the result shape the next quest. Skip it in a review quest.
 
 Quests run **7-12 minutes**: 24-28 graded questions (max 30) over 5-7 stages (max 8), plus backlog-scaled review-gate
 items the app adds (0 when nothing is due, up to 4/day when due <= 15, up to 6/day when due <= 35, up to 9/day when
-due > 35; inferred mastery and retired proven topics do not generate routine gate reviews). Fold **4-5 review items**
+due > 35; inferred mastery and retired proven topics do not generate routine gate reviews, except a rare check about 90 days after a retired topic's last review, at most 2 a day, only in leftover gate slots and never adding slots). Fold **4-5 review items**
 (at least 4) from the oldest overdue direct mastered topics in `reviewDue` into every regular quest, woven into the
 stages, each marked `"review": true` with `"skill": "<topic id>"` so the answer moves that topic's review box.
 Keep **at least 60% of graded pack items on new material** (draw from `ready` topics at the learner's level so
