@@ -18,7 +18,7 @@ const sm=E.summary(S,g,now);delete sm.codes;
 // review health: due/overdue Leitner reviews and how much review the gates actually served (last --days days)
 // v0.9.6: due/overdue count the review pile only (E.reviewCounts); setAside = below-age-floor topics left out (see LESSONS.md)
 const DAY=864e5,RC=E.reviewCounts(S,g,now);
-const reviewHealth={due:RC.due,overdue:RC.overdue,oldestOverdueDays:RC.oldestOverdueDays,dueDirect:RC.dueDirect,setAside:RC.setAside,setAsideInferred:RC.setAsideInferred,ageFloor:RC.floor,
+const reviewHealth={due:RC.due,overdue:RC.overdue,oldestOverdueDays:RC.oldestOverdueDays,dueDirect:RC.dueDirect,setAside:RC.setAside,setAsideInferred:RC.setAsideInferred,retired:RC.retired,ageFloor:RC.floor,
   gateItems7d:logs.filter(l=>!l.event&&l.format==='gate'&&l.try===1).length,spotChecks7d:logs.filter(l=>l.event==='verified'||l.event==='spotMiss').length,
   unverifiedInferred:Object.keys(S.ts).filter(id=>g.byId[id]&&E.unverified(S,id)).length};
 // v0.5: tell "not reached yet" (no play) from "broken" (play, reviews due, none served)

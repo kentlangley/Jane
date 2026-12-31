@@ -17,7 +17,7 @@ function chips(s){const W=s.wallet;$('pts').textContent='⭐ '+(W?W.balance:s.po
  // worn theme paints the whole app (not only the Map sea); stickers show in a header chip with a one-time tip
  const tid=W?.equipped?.theme||'',TL=W?.looks?.theme,BUILT=['theme-night','theme-sunset','theme-lava'];document.body.classList.remove(...BUILT,'theme-dark');document.body.style.background='';if(tid)document.body.classList.add(tid);
  // newer themes (data/market/catalog.json) paint the page from look.bg; a dark look reuses the night card colours
- if(tid&&!BUILT.includes(tid)&&TL?.bg?.length===3){document.body.style.background=`linear-gradient(135deg,${TL.bg[0]},${TL.bg[1]} 45%,${TL.bg[2]})`;if(TL.dark)document.body.classList.add('theme-night','theme-dark');}
+ if(tid&&!BUILT.includes(tid)&&TL?.bg?.length===3){document.body.style.background=`linear-gradient(135deg,${TL.bg[0]},${TL.bg[1]} 45%,${TL.bg[2]})`;if(TL.dark)document.body.classList.add('theme-night','theme-dark');if(typeof TL.bgFx==='string'&&/^[#a-z0-9(),.%\s-]+$/i.test(TL.bgFx))document.body.style.background=TL.bgFx;}
  const sts=[...(W?.stickers||[])];if(W?.owned?.['test-sticker']&&!sts.some(x=>x.id==='test-sticker'))sts.push({id:'test-sticker',emoji:'🌟',title:'Gold star sticker'});
  const sk=$('stickers');if(sk){sk.hidden=!sts.length;sk.textContent=sts.map(x=>x.emoji||'🌟').join('')+(sts.length>1?'':'');sk.title=sts.length?('Your stickers: '+sts.map(x=>x.title||'sticker').join(', ')):'';
   if(sts.length&&!localStorage.getItem('jane-sticker-tip')){localStorage.setItem('jane-sticker-tip','1');say('🌟 Your gold star sticker lives up here next to your stars — tap the chip anytime to see your collection!');}}
@@ -224,9 +224,9 @@ const segDone=(b,t)=>{const done=(b.mastered||0)+(b.review||0);
  // Fill matches the X/Y done count exactly (mastered+review). Learning is not drawn here so 0/19 never looks "partly done".
  return`<i style="width:0;background:${COL.m}" data-w="${(100*done/t).toFixed(2)}%" title="done: ${done}"></i>`;};
 $('zoomout').onclick=()=>{zoomed=null;drawMap();};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const sw=()=>{document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1;});for(const v of['play','map','trophies','quests','market'])$(v).hidden=b.dataset.v!==v;};window.FX?FX.view(sw):sw();if(b.dataset.v==='map')loadMap();if(b.dataset.v==='market')loadMarket();if(b.dataset.v==='trophies')loadTrophies();if(b.dataset.v==='quests')loadQuests();});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const sw=()=>{document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1;});for(const v of['play','map','trophies','quests','market'])$(v).hidden=b.dataset.v!==v;};window.FX?FX.view(sw):sw();if(b.dataset.v==='map')loadMap();if(b.dataset.v==='market'){mkDropVisited();loadMarket();}if(b.dataset.v==='trophies')loadTrophies();if(b.dataset.v==='quests')loadQuests();});
 // learner profiles: wait for picker.js; while "Who's playing?" shows, nothing loads (the pick reloads the page)
-loadGloss().finally(()=>Promise.resolve(window.janeWho).then(w=>{if(w?.picker)return;return api('/api/state').then(s=>{render(s);questDot(s);const after=()=>{if(s.finaleReveal)finaleReveal(s.campaign);else if(s.newQuest&&!location.hash&&s.quest)questReveal(s.quest);};
+loadGloss().finally(()=>Promise.resolve(window.janeWho).then(w=>{if(w?.picker)return;return api('/api/state').then(s=>{render(s);questDot(s);mkDropCheck();const after=()=>{if(s.finaleReveal)finaleReveal(s.campaign);else if(s.newQuest&&!location.hash&&s.quest)questReveal(s.quest);};
   // Fallback: a due check-in still shows on app open if it was not answered after the last quest
   if(s.feedback?.pending&&!location.hash)feedbackCard(s.feedback,{then:after});else after();});}));
 if(location.hash==='#quests')document.querySelector('.tab[data-v=quests]').click();
@@ -586,7 +586,7 @@ const MK_GROUP={new:'✨ New this week','skin-ship':'⛵ Ships','skin-avatar':'�
 const mkPid=()=>{const r=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,12));return('p'+r).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);};
 let MK=null,_mkFocus=null;
 async function loadMarket(){let d;try{d=await api('/api/market');}catch{d=null;}if(d?.items)mkStamp(d.items);if(!d||d.error){$('mlist').innerHTML='<p class="small">The Market is closed for a moment. Try again soon! 🛒</p>';return;}
- MK=d;if(st){st.wallet=d.wallet;chips(st);}paintMarket();}
+ MK=d;if(st){st.wallet=d.wallet;chips(st);}paintMarket();mkDropUpdate(d.items);}
 function mkSetWallet(r){if(r.items)mkStamp(r.items);if(r.wallet&&r.items)MK={...MK,wallet:r.wallet,items:r.items,prove:r.prove?.due?r.prove:MK?.prove,path:r.path?.offers?r.path:MK?.path};if(r.state){st=r.state;chips(st);}}
 function paintMarket(){const d=MK;if(!d)return;const W=d.wallet;
  $('mbal').innerHTML=`<div class="mkbal">⭐ ${W.balance.toLocaleString()} <span>to spend</span></div><div class="small">earned ${W.earned.toLocaleString()} · spent ${W.spent.toLocaleString()} · your medals and skills never cost points</div>${mkShelf(W,d)}`;
@@ -603,6 +603,33 @@ function mkCard(it){const bal=MK.wallet.balance,PV=MK.prove;
   :`<button type="button" data-buy="${esc(it.id)}"${it.affordable?'':' disabled'}>${it.affordable?`Buy · ⭐ ${it.price}`:`Need ${it.price-bal} more ⭐`}</button>`;
  const tag=(it.isNew?'<span class="mknew">New this week</span>':'')+(it.limited&&!it.owned?`<span class="mkends" data-ends="${it.endsAt}">⏳ ${mkEnds(it.endsAt-Date.now())}</span>`:'');
  return`<div class="mkcard${it.owned?' own':''}${it.equipped?' on':''}${it.limited?' timed':''}">${tag}<div class="mkemo" aria-hidden="true">${esc(it.emoji||'🏷️')}</div><b>${esc(it.title)}</b><div class="small">${esc(it.note||'')}</div><div class="mkprice">⭐ ${it.price}</div>${btn}</div>`;}
+
+// ---------- New Market drop notice (dot on the Market tab + one-time "New in the Market!" card) ----------
+// Display only: reads GET /api/market and remembers per device in localStorage. Never writes progress.
+let MKDROP=null,_mkDropTries=0;
+const mkLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch{}return null;};
+function mkDropOf(items){const fresh=(items||[]).filter(it=>it.isNew&&it.limited&&it.dropAt!=null);if(!fresh.length)return null;
+ const at=Math.max(...fresh.map(it=>it.dropAt));const mine=fresh.filter(it=>it.dropAt===at);
+ return{key:String(at),items:mine,unowned:mine.some(it=>!it.owned),until:Math.min(...mine.map(it=>it.endsAt??Infinity))};}
+function mkDropDot(on){const d=$('mkdot');if(d)d.hidden=!on;}
+function mkDropUpdate(items){if(items)mkStamp(items);MKDROP=mkDropOf(items);if(MKDROP&&!$('market')?.hidden){mkLS('jane-mk-visit:'+MKDROP.key,'1');mkLS('jane-mk-card:'+MKDROP.key,'1');}mkDropDot(!!MKDROP&&MKDROP.unowned&&mkLS('jane-mk-visit:'+MKDROP.key)!=='1');}
+function mkDropVisited(){if(!MKDROP)return;mkLS('jane-mk-visit:'+MKDROP.key,'1');mkLS('jane-mk-card:'+MKDROP.key,'1');mkDropDot(false);}
+async function mkDropCheck(){let d;try{d=await api('/api/market');}catch{return;}if(!d?.items)return;mkDropUpdate(d.items);
+ const D=MKDROP;if(!D||!D.unowned||mkLS('jane-mk-card:'+D.key)==='1'||location.hash)return;mkDropCardWhenClear(D);}
+function mkDropCardWhenClear(D){const busy=document.querySelector('.qreveal,.fbcheck,.mkconfirm,.qcelebrate,.mkdrop,[aria-modal="true"]');
+ if(busy){if(_mkDropTries++<240)setTimeout(()=>mkDropCardWhenClear(D),500);return;}
+ if(mkLS('jane-mk-card:'+D.key)==='1'||!$('market')?.hidden)return;mkDropCard(D);}
+function mkDropCard(D){mkLS('jane-mk-card:'+D.key,'1');const back=document.activeElement;
+ const ends=D.items.find(it=>it.endsAt!=null),left=ends?mkEnds(ends.endsAt-Date.now()):'';
+ const pics=D.items.slice(0,4).map(it=>`<span class="mkdroppic" title="${esc(it.title)}"><span aria-hidden="true">${esc(it.emoji||'🏷️')}</span><small>${esc(it.title)}</small></span>`).join('');
+ const o=document.createElement('div');o.className='mkdrop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','mkdroptitle');
+ o.innerHTML=`<div class="mkbox mkdropbox"><div class="mkemo" aria-hidden="true">🛒✨</div><h2 id="mkdroptitle">New in the Market!</h2><p>A new limited-time drop just arrived: <b>${D.items.length} new item${D.items.length===1?'':'s'}</b> to check out.</p><div class="mkdroppics">${pics}</div>${left?`<div class="small">⏳ ${esc(left)} · once it's gone, it's gone for good</div>`:''}<div class="hb"><button type="button" id="mkdropgo">See the Market 🛒</button><button type="button" class="ghost" id="mkdroplater">Later</button></div></div>`;
+ document.body.appendChild(o);
+ const close=()=>{o.remove();back?.focus?.();};
+ o.querySelector('#mkdroplater').onclick=close;
+ o.querySelector('#mkdropgo').onclick=()=>{close();document.querySelector('.tab[data-v=market]').click();};
+ o.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const f=[...o.querySelectorAll('button')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length]?.focus();}};
+ setTimeout(()=>o.querySelector('#mkdropgo').focus(),50);}
 // limited-time items: the server sends time left; the card counts down (display only, the server decides)
 function mkStamp(items){const t=Date.now();for(const i of items)if(i.endsInMs!=null)i.endsAt=t+i.endsInMs;}
 function mkEnds(ms){if(!(ms>0))return 'Gone';if(ms<864e5)return 'Last day';return `Ends in ${Math.floor(ms/864e5)}d ${Math.floor(ms%864e5/36e5)}h`;}

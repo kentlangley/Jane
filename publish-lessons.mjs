@@ -214,8 +214,8 @@ if(RS)(pack.topics||[]).forEach((t,i)=>{if(i<RR||!byId[t.topicId])return;const d
 // questions over 5-7 stages (max 8), at least 8 of them review items; review quests: 28-30, almost all review. Max 30.
 // The app adds up to 12 review-gate items on top (3 gates × 4, capped at 12 a day). Placement quests keep their budget:
 // ≤ 16 graded, ≤ 7 stages (LESSONS.md "Placement quests"). Pacing from real play: ~12 s per answer (pack or gate), ~8 s per card.
-const PL=!!pack.placement,MAX_GRADED=PL?16:30,MAX_STAGES=PL?7:8,MIN_REVIEW=8,SEC_ANSWER=12,SEC_CARD=8;
-const nStages=(pack.topics||[]).length-RR,gateEst=Q&&!PL?Math.min(EN.GATE_DAY_MAX,EN.gateStages(pack.topics.length).filter(k=>k>=RR).length*EN.GATE_ITEMS):0;
+const PL=!!pack.placement,REV_Q=!!pack.quest?.review||(Q&&(pack.topics||[]).filter(t=>t.format!=='boss').every(t=>t.review)),MAX_GRADED=PL?16:30,MAX_STAGES=PL?7:8,MIN_REVIEW=4,MIN_NEW_SHARE=0.6,SEC_ANSWER=12,SEC_CARD=8;
+const nStages=(pack.topics||[]).length-RR,gateEst=Q&&!PL?Math.min(6,EN.gateStages(pack.topics.length).filter(k=>k>=RR).length*2):0;
 const estMin=Math.round(((nGraded+gateEst)*SEC_ANSWER+nCards*SEC_CARD)/6)/10;
 if(Q&&nGraded>MAX_GRADED)E('size',PL?`${nGraded} graded questions: too long for a placement quest (max ${MAX_GRADED})`:`${nGraded} graded questions: too long (max ${MAX_GRADED}; aim 24-28, review quests 28-30; the app adds up to ${EN.GATE_DAY_MAX} review-gate items). Trim stages`);
 if(Q&&PL&&nGraded&&nGraded<10)W('size',`${nGraded} graded questions: aim for 12-16`);
@@ -224,10 +224,11 @@ if(Q&&nStages>MAX_STAGES)E('size',`${nStages} ${RR?'remaining ':''}stages: too l
 if(REFRESH&&(pack.topics||[]).length<=RR)E('refresh',`no stages left after the ${RR} reached ones: add the remaining stages (boss last)`);
 if(Q&&PL&&estMin>8)W('size',`about ${estMin} min (aim ≤ 8 for a placement quest): trim cards or questions`);
 if(Q&&!PL&&estMin>12)W('size',`about ${estMin} min with review gates (aim 8-12): trim cards or questions`);
-if(Q&&!PL&&!REFRESH&&estMin<8)W('size',`about ${estMin} min with review gates (aim 8-12): add review items or a stage`);
+if(Q&&!PL&&!REFRESH&&estMin<7)W('size',`about ${estMin} min with review gates (aim 7-12): add new items or a stage`);
 // review (LESSONS.md "Keep the review gates, and fold extra review into the quest"): every regular quest carries at
 // least MIN_REVIEW review items (items with "review": true and a "skill", or review stages); gates add more at runtime
 if(Q&&!PL&&!REFRESH&&nReview<MIN_REVIEW)W('review',`${nReview} review item${nReview===1?'':'s'}: aim for at least ${MIN_REVIEW} (oldest overdue mastered topics, "review": true with a "skill"), so the backlog shrinks`);
+if(Q&&!PL&&!REFRESH&&!REV_Q&&nGraded>0&&(nGraded-nReview)/nGraded<MIN_NEW_SHARE)W('balance',`only ${Math.round(100*(nGraded-nReview)/nGraded)}% new material (${nGraded-nReview}/${nGraded} graded): aim for at least ${Math.round(100*MIN_NEW_SHARE)}% new on regular quests`);
 // Coverage (LESSONS.md "Coverage"): each quest should bring in at least one untouched area (Marble domain).
 // Frozen decision: no new area is a WARNING only, never an error. Uses the read-only progress; --offline skips it.
 let newAreas=null;if(Q&&PROG){const CG=EN.graph(tax),SP=EN.migrate(JSON.parse(JSON.stringify(PROG)),CG),seenA=seenAreas(SP,CG,[]),cov=coverage(SP,CG,[],{age:LRN.age});
