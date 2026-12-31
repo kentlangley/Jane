@@ -205,7 +205,7 @@ export const hiddenCount=()=>0;
 export function marketItems(S,g,now=Date.now()){const bal=balanceOf(S),W=S.wallet||{};
   return marketDefs().filter(d=>listed(d,W,now)).map(d=>{const w=marketWindow(d,now);return{id:d.id,kind:d.kind,slot:d.slot,price:d.price,emoji:d.emoji,title:d.title,note:d.note,once:!!d.once,
     owned:!!W.owned?.[d.id],equipped:!!(d.slot&&W.equipped?.[d.slot]===d.id),affordable:d.price<=bal,
-    ...(w.to!=null?{limited:true,until:w.to,endsInMs:Math.max(0,w.to-now)}:{}),...(w.isNew?{isNew:true}:{})};});}
+    ...(w.to!=null?{limited:true,until:w.to,endsInMs:Math.max(0,w.to-now)}:{}),...(w.isNew?{isNew:true,dropAt:w.from}:{})};});}
 // buy(S,g,{pid,item,meta},now): one ledger row per pid. The client never sends a price.
 export function buy(S,g,{pid,item,meta}={},now=Date.now()){pid=String(pid||'');if(!PID.test(pid))return{error:'bad purchase id'};
   const prev=(S.wallet?.ledger||[]).find(r=>r.id===pid);if(prev)return{ok:true,already:true,row:prev};

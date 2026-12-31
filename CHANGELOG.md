@@ -5,6 +5,9 @@ Dates are Pacific Time.
 
 ## [Unreleased]
 
+### Added
+- **New Market drop notice** ([#159](https://github.com/kentlangley/Jane/issues/159)). A dot on the 🛒 Market tab shows while a new limited-time drop has an item the learner does not own and the Market has not been opened since that drop started. A one-time "New in the Market!" card on app open shows the drop's items, the countdown, and a "See the Market" button. Both are display only: they read `GET /api/market`, remember per device in localStorage, and write no progress. New drop items carry `dropAt` so the app can tell one drop from the next. A theme look may carry `bgFx`, a richer page background (used by the Ballpark Fireworks Night drop, #158).
+
 ## [0.10.0] - 2026-12-12
 
 ### Added

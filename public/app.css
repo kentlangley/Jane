@@ -409,3 +409,15 @@ body.theme-lava .q,body.theme-lava .small,body.theme-lava .ord .ot,body.theme-la
 .fbcheck .qrclose{position:fixed;top:10px;right:10px;z-index:2;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #fff9;background:#0006;color:#fff;font-size:1.3rem;font-weight:900;line-height:1;box-shadow:none;cursor:pointer}
 @media (max-height:620px){.fbcheck .fbhi{display:none}.fbcheck .fbbox{padding:14px 16px}.fbcheck .fbintro{font-size:.9rem;margin-bottom:.4em}.fbcheck textarea{min-height:0;height:62px}.fbcheck .fbq{margin-top:.5em}}
 @media (prefers-reduced-motion:reduce){.fbcheck,.fbcheck.out{animation:none}}
+
+/* New Market drop card (one-time, on app open) */
+.mkdrop{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;padding:16px;background:#0009;animation:fadein .25s}
+.mkdrop .mkdropbox{background:var(--card-bg,#fff);color:#1a237e;border-radius:18px;padding:20px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 12px 40px #0006;border:3px solid #ffd54f}
+.mkdrop h2{margin:.2em 0}
+.mkdroppics{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.mkdroppic{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff8e1;border:2px solid #ffe082;border-radius:12px;padding:8px 10px;min-width:78px;color:#1a237e}
+.mkdroppic span{font-size:2.2rem;line-height:1.1}
+.mkdroppic small{font-size:.78rem;font-weight:700}
+.mkdrop .hb{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+/* Fireworks boss skin: warm gold glow */
+.hp.bskin-fireworks .boss{filter:drop-shadow(0 0 7px #ffd740)}

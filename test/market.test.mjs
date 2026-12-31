@@ -364,3 +364,29 @@ test('server: a locally published drop shows with a countdown, sells once, and a
     assert.ok(m.wallet.stickers.some(x=>x.id==='srv-drop-sticker'));assert.equal(m.wallet.spent,spent);
     fs.writeFileSync(path.join(DATA,'market%3Adrops.json'),'{not json');assert.equal((await call('/api/market')).status,200,'a malformed record never breaks the Market');}
   finally{fs.rmSync(path.join(DATA,'debug%3AclockOffsetDays.json'),{force:true});fs.rmSync(path.join(DATA,'market%3Adrops.json'),{force:true});}});
+
+// ---------- Market drop notice: dot on the Market tab + one-time "New in the Market!" card ----------
+test('new drop items carry dropAt (the drop start) so the app can tell one drop from another',()=>{
+  try{E.setDrops({v:1,items:[pubRow({id:'notice-drop-sticker',drop:'2026-12-31',until:'2027-01-13'})],retired:{}},Date.parse('2027-01-02T20:00:00Z'));
+    const it=E.marketItems(rich(5000),g,Date.parse('2027-01-02T20:00:00Z')).find(i=>i.id==='notice-drop-sticker');
+    assert.ok(it&&it.isNew&&it.limited);assert.equal(it.dropAt,Date.parse('2026-12-31T08:00:00Z'),'dropAt is 00:00 PT on the drop day');
+    const later=E.marketItems(rich(5000),g,Date.parse('2027-01-10T20:00:00Z')).find(i=>i.id==='notice-drop-sticker');
+    assert.ok(later&&!later.isNew&&later.dropAt===undefined,'after 7 days the item is no longer new and carries no dropAt');
+  }finally{E.setDrops(null);}});
+test('Market tab has a dot, and the notice code only reads the Market and remembers per device',()=>{
+  const html=fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8'),js=fs.readFileSync(path.join(ROOT,'public/app.js'),'utf8');
+  assert.match(html,/data-v="market">🛒 Market<span class="dot" id="mkdot" hidden><\/span>/);
+  assert.match(js,/New in the Market!/);assert.match(js,/See the Market/);
+  const block=js.slice(js.indexOf('// ---------- New Market drop notice'),js.indexOf('// limited-time items: the server sends time left;'));
+  assert.ok(block.length>500,'notice block present');
+  assert.match(block,/api\('\/api\/market'\)/);
+  assert.doesNotMatch(block,/method:'POST'|\/api\/market\/buy|\/api\/answer|\/api\/next/,'the notice never posts');
+  assert.match(block,/jane-mk-card:/);assert.match(block,/jane-mk-visit:/);
+  assert.match(js,/render\(s\);questDot\(s\);mkDropCheck\(\);/,'checked on app open');});
+test('theme looks may carry a safe bgFx background, passed through to the wallet looks',()=>{
+  const fx='radial-gradient(circle at 10% 0%,rgba(255,249,196,.55),rgba(255,249,196,0) 32%),linear-gradient(160deg,#142c5e,#0b1d45 50%,#050d24)';
+  try{E.setDrops({v:1,items:[{id:'theme-test-fx',kind:'skin',slot:'theme',price:5000,emoji:'🎆',title:'Fx theme',look:{sea:['#1b3a6b','#0c2148','#06122b'],grass:['#7cb342','#2e7d32'],bg:['#142c5e','#0b1d45','#050d24'],bgFx:fx,dark:true},drop:'2026-12-31',until:'2027-01-13'}],retired:{}},Date.parse('2027-01-02T20:00:00Z'));
+    const S=rich(9000),now=Date.parse('2027-01-02T20:00:00Z');assert.ok(E.buy(S,g,{pid:'fx-pid-1',item:'theme-test-fx'},now).ok);assert.ok(E.equip(S,g,'theme','theme-test-fx').ok);
+    assert.equal(E.walletState(S,g,now).looks.theme.bgFx,fx);
+  }finally{E.setDrops(null);}
+  const js=fs.readFileSync(path.join(ROOT,'public/app.js'),'utf8');assert.match(js,/TL\.bgFx/,'the app paints bgFx');});
