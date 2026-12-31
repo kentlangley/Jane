@@ -26,24 +26,24 @@ const frozen=S=>JSON.stringify({points:S.points,stars:S.stars,medals:S.medals,qu
 test('a ~10.5 year-old (floor 9): below-floor topics leave the due pile and its counts, age 9+ stay',()=>{
   E.configure({LEARNER_AGE:'10.5'});const S=fixture(),before=frozen(S);
   const ids=E.dueReviews(S,g,now).map(t=>t.id);
-  assert.deepEqual(new Set(ids),new Set([nine[0].id,nine[1].id,older[0].id]));
+  assert.deepEqual(new Set(ids),new Set([nine[0].id]),'only in-band direct topics enter the review pile');
   const c=E.reviewCounts(S,g,now);
-  assert.equal(c.due,3);assert.equal(c.overdue,2);assert.equal(c.oldestOverdueDays,5);assert.equal(c.dueDirect,1);
-  assert.equal(c.setAside,3);assert.equal(c.setAsideInferred,2);assert.equal(c.floor,9);
+  assert.equal(c.due,1);assert.equal(c.overdue,1);assert.equal(c.oldestOverdueDays,5);assert.equal(c.dueDirect,1);
+  assert.equal(c.setAside,5);assert.equal(c.setAsideInferred,4);assert.equal(c.floor,9);
   assert.equal(E.isDueReview(S,g,young[0].id,now),false);assert.equal(E.stateOf(S,g,young[0].id,now),'review','stored state is unchanged');
   assert.equal(E.shownState(S,g,young[0].id,now),'mastered');
   assert.equal(frozen(S),before,'reading the pile changes nothing');
 });
 
-test('an 8th-grade learner (age 13.5, floor 10): age-9 topics are set aside too',()=>{
-  E.configure({LEARNER_AGE:'13.5'});const S=fixture();
+test('an 8th-grade learner (age 13.5, floor 10): age-9 direct topics are set aside too',()=>{
+  E.configure({LEARNER_AGE:'13.5'});const S=fixture();S.ts[older[0].id].how='direct';
   assert.deepEqual(E.dueReviews(S,g,now).map(t=>t.id),[older[0].id]);
   assert.equal(E.reviewCounts(S,g,now).setAside,5);
 });
 
 test('no age configured: every due topic still counts (default installs unchanged)',()=>{
   E.configure({});const S=fixture();
-  assert.equal(E.reviewCounts(S,g,now).due,6);assert.equal(E.reviewCounts(S,g,now).setAside,0);
+  assert.equal(E.reviewCounts(S,g,now).due,2,'direct topics stay due; inferred stay out');assert.equal(E.reviewCounts(S,g,now).setAside,4);
 });
 
 test('a below-floor topic missed directly in the last 14 days stays in the pile; old misses and inferred ones do not',()=>{
@@ -81,14 +81,14 @@ test('free play, gates, post-quest practice and Prove-It never serve set-aside t
 
 test('map and progress show set-aside topics as mastered, so progress totals do not move',()=>{
   const S=fixture();E.configure({});const a=E.summary(S,g,now);E.configure({LEARNER_AGE:'10.5'});const b=E.summary(S,g,now);
-  assert.equal(a.done,b.done);assert.equal(a.pct,b.pct);assert.equal(b.tot.review,a.tot.review-3);
+  assert.equal(a.done,b.done);assert.equal(a.pct,b.pct);assert.equal(b.tot.review,a.tot.review-1);
   const i=g.topics.findIndex(t=>t.id===young[0].id);assert.equal(a.codes[i],'v');assert.equal(b.codes[i],'m');
 });
 
 test('the parent report counts only the pile and says how many were set aside',()=>{
   E.configure({LEARNER_AGE:'10.5'});const S=fixture(),before=frozen(S);
   const d=parentData({S,g,now,today:D,logs:{},packs:{},tomorrowPack:null,boosts:{},actual:null});
-  assert.equal(d.reviewCounts.due,3);assert.equal(d.reviewCounts.setAside,3);
+  assert.equal(d.reviewCounts.due,1);assert.equal(d.reviewCounts.setAside,5);
   assert.ok(!d.reviews.some(r=>r.n===young[0].name),'below-floor direct topic is not listed');
   assert.ok(d.reviews.some(r=>r.n===nine[0].name));
   assert.equal(frozen(S),before);

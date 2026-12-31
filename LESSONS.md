@@ -48,22 +48,21 @@ fewer items or an in-band inferred spot-check, and post-quest practice queues fe
 with below-floor topics. Authored pack items are not filtered, including short unlock probes below the floor (those
 quest topics may still appear in post-quest practice). If age is not configured, there is no floor.
 
-**Review pile (v0.9.6).** The floor also decides what counts as due. A topic below the floor is set aside: it is not
-due, not served as a review, and not counted in the parent report or the export's `reviewHealth` and `reviewDue`. The
-one exception is a topic missed directly in the last 14 days, so a real slip still comes back. Inferred topics never
-get the exception. Set-aside topics stay mastered (they show as mastered on the map), and nothing stored changes. The
-export's `reviewHealth.setAside` says how many were left out. Don't author review items for set-aside topics.
+**Review pile, retirement, and inferred mastery.** Only directly mastered, non-retired topics at or above the age floor
+(or missed directly in the last 14 days) enter the routine review pile (`reviewDue`, gates, and `reviewHealth.due`).
+- **Retire when proven:** a directly mastered topic graduates out of routine review once it passes Box 3 (21-day
+  interval -> Box 4) or reaches Box 3 with zero misses. Mastery, medals, and points never change; the topic stays
+  mastered on the map (`reviewHealth.retired` counts graduated topics). Any miss in a later quest or review
+  immediately un-retires it and schedules it back into review.
+- **Inferred mastery:** inferred prerequisites do not generate routine due reviews or pad gates; if a learner later
+  misses a dependent skill, `failUp` and `probeDown` handle the gap.
+- **Below-floor topics:** set aside (`reviewHealth.setAside`) unless missed directly in the last 14 days.
 
-**Warm-up and daily budget.** The first time the learner continues a started quest each day, a 🔥 **warm-up** of 1-2
-due reviews comes first (after any question already on screen, never in the middle of one). Warm-up and gates
-together serve **at most 12 review items per quest per day** (v0.9; was 4); a gate reached after that opens for free.
-With a big backlog a quest gets 4 items at each of its 3 gates, so 12 review answers on top of the pack. So reviews
-reach the learner every day they play, even when a session stops between gates or a quest runs over several days.
-
-**Spot-checks.** About 1 gate item in 3 (and every gate item when nothing is due) is a quick check of a skill the app
-only *inferred* and never saw: the one with the most dependent skills, then the lowest confidence. Right on the first try: the skill
-counts as shown directly (`verified`). Miss (a right retry after a first-try miss counts as a miss): it goes back to learning and the guesses built on it are withdrawn. A
-spot-check never awards a medal. The export's `unverifiedInferred` counts the inferred skills not checked yet.
+**Warm-up and backlog-scaled daily budget.** The first time the learner continues a started quest each day, a 🔥
+**warm-up** of 1 due review comes first (only when real direct reviews are due). Warm-up and gates scale with the
+real due backlog: **0/day** when nothing is due, **up to 4/day (2/gate)** when due <= 15, **up to 6/day (2/gate)**
+when due <= 35, and **up to 9/day (3/gate)** when due > 35. Gates never pad with inferred spot-checks and open for
+free once the day's budget or due queue is empty.
 
 ## Coverage (explore new areas)
 An **area** is a Marble domain (12 in Mathematics, 20 in Science, 2 in Geography, and so on). An area is **seen** when it has at least
@@ -188,27 +187,24 @@ below) before you pick themes and topics. Then:
    miss, stay at the current level. Skip this built-in stretch in a review quest (see "Review quests" below).
 3. **Never below the learner's level.** The target age and grade are settings (`LEARNER_AGE`, `LEARNER_GRADE` in `wrangler.toml`; the app is designed around ages ~8-12, upper elementary). No topics starting more than 2 years below the target age (the publisher warns), no
    baby wording. "Easier" means smaller steps, not younger content.
-4. **Keep the review gates, and fold extra review into the quest.** The app's review gates (see "Review gates") still
-   pull due reviews and spot-checks from the Leitner queue at runtime. Also fold **at least 8 review items** from the
-   oldest overdue mastered topics (`reviewHealth`, `reviewDue`, most overdue first, one item per topic; `reviewDue` is
-   already the age-banded review pile) into every
-   regular quest, woven into the stages (not the boss). Mark each one `"review": true` **with `"skill": "<that topic's
-   id>"`**: a first-try right moves that topic up a Leitner box, a miss brings it due tomorrow (no mastery, medal or
-   points change). A review item without `"skill"` only counts for its stage topic and doesn't drain the backlog, so the
-   publisher warns. A whole stage can be `"review": true` instead (its own topic is the one reviewed). The publisher
-   warns when a regular quest has fewer than 8 review items. They count toward the graded budget; gate items sit on
-   top. Watch the export's `reviewHealth` (`due`, `overdue`,
+4. **Keep the review gates, and fold focused review into the quest.** The app's review gates (see "Review gates")
+   pull due direct reviews from the Leitner queue at runtime, scaled to the backlog. Fold **4-5 review items** (at
+   least 4) from the oldest overdue direct mastered topics (`reviewDue`) into every regular quest, woven into the
+   stages (not the boss). Mark each one `"review": true` **with `"skill": "<that topic's id>"`** so a first-try right
+   moves that topic up a box (or graduates it) and a miss brings it due tomorrow. The publisher warns when a regular
+   quest has fewer than 4 review items OR when new material drops below **60%** of graded pack items. They count
+   toward the graded budget; gate items sit on top. Watch the export's `reviewHealth` (`due`, `overdue`,
    `oldestOverdueDays`, `gateItems7d`, `spotChecks7d`, `unverifiedInferred`, `reviewsServed7d`, `gatesOpened7d`,
    `gatesAhead`, `lastPlayed`, `daysSinceLastPlay`, `note`) for review that isn't keeping up. `note` says whether the
    learner just hasn't played (`not played since …`) or played without getting reviews (`played but no reviews served`).
 5. **Make it interactive and illustrated.** Mix formats (the publisher warns if fewer than 3 interactive ones), add a
    `scene` or `template` to most stages, and drop in a **fun-fact** card or two.
-6. **Keep it 8-12 minutes (enforced):** a regular quest has **24-28 graded questions** (at most **30**) over **5-7
-   stages (8 at most)**, boss last, and at least 8 of those graded questions are review items (rule 4). The app adds
-   up to 12 review-gate items on top (see "Review gates"), so the learner answers about 36-40 questions. Real play runs
-   about 11-12 seconds an answer, so that lands in 8-12 minutes. The publisher **fails** a quest above 30 graded
-   questions or 8 stages, prints a time estimate ((graded + gate items) × 12 s + cards × 8 s, gate items = 4 per gate,
-   at most 12) and warns outside 8-12 minutes or under 22 graded questions. Spread them out: deep dives 3-4, stretch
+6. **Keep it 7-12 minutes (enforced):** a regular quest has **24-28 graded questions** (at most **30**) over **5-7
+   stages (8 at most)**, boss last, with **4-5 review items** (at least 4) and **at least 60% new material** (rule 4).
+   The app adds backlog-scaled gate items on top (typically 4-6 when backlog is healthy/moderate, up to 9 when large),
+   so the learner answers about 28-34 questions. The publisher **fails** a quest above 30 graded questions or 8 stages,
+   prints a time estimate ((graded + gate items) × 12 s + cards × 8 s, moderate estimate = 2 per gate, at most 6) and
+   warns outside 7-12 minutes or under 22 graded questions. Spread them out: deep dives 3-4, stretch
    stages 2-3, boss 3-4, about 4-5 graded per regular stage. Placement quests keep their own, smaller budget (below).
 7. **Visit a new area.** Include at least one stretch stage from `coverage.untouched` in the export (see
    "Coverage"), rotating subjects with math and science first, using one of the listed `starters`. When the listed

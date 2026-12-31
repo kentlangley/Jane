@@ -42,15 +42,17 @@ Learners rarely ask for harder work, so every regular quest includes one small *
 items) about one notch above that subject's working level. Use it only where the learner is on level or ahead, never
 in the boss, and let the result shape the next quest. Skip it in a review quest.
 
-Quests run **8-12 minutes**: 24-28 graded questions (max 30) over 5-7 stages (max 8), plus up to 12 review-gate items
-the app adds. The review gates still run. Also fold **at least 8 review items** from the oldest overdue mastered topics
-in `reviewDue` (the age-banded review pile; below-age topics are set aside and counted in `reviewHealth.setAside`)
-into every regular quest, woven into the stages, each marked `"review": true` with `"skill": "<topic id>"` so the
-answer moves that topic's review box.
+Quests run **7-12 minutes**: 24-28 graded questions (max 30) over 5-7 stages (max 8), plus backlog-scaled review-gate
+items the app adds (0 when nothing is due, up to 4/day when due <= 15, up to 6/day when due <= 35, up to 9/day when
+due > 35; inferred mastery and retired proven topics do not generate routine gate reviews). Fold **4-5 review items**
+(at least 4) from the oldest overdue direct mastered topics in `reviewDue` into every regular quest, woven into the
+stages, each marked `"review": true` with `"skill": "<topic id>"` so the answer moves that topic's review box.
+Keep **at least 60% of graded pack items on new material** (draw from `ready` topics at the learner's level so
+difficulty stays steady without jumping ahead).
 
-When the overdue backlog is large, write a fun, openly labeled **review quest** about every 4th quest (then about
-weekly once the backlog is under control). Interleave the review topics, keep the gates, skip the built-in stretch and
-the new-area stage, and use about 28-30 graded items. Each review quest gets **exactly one leap item**: a bonus
+Write a fun, openly labeled **review quest** only when needed: about every 2-3 weeks (every 10-14 quests) once the
+overdue backlog is <= 25, or about weekly only when overdue > 40. Interleave the review topics, keep the gates, skip
+the built-in stretch and the new-area stage, and keep review quests shorter (**20-24 graded items**). Each review quest gets **exactly one leap item**: a bonus
 challenge that builds on a reviewed topic one step beyond, with no teach step, placed after the reviews it builds on,
 never in the boss. Use the result as planning data. Full rules: LESSONS.md "How to plan tomorrow's quest" and
 "Review quests".
